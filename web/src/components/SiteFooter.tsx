@@ -6,6 +6,7 @@
    version is a white the site never shows (rule: no white anywhere). */
 import '@/styles/site-footer.css'
 
+export const CREATOR = 'יוצרת האתר: ניקה גרינבאום'
 export const CONTACT_LEAD = 'לעוד פרויקטים צרו קשר עם'
 export const CONTACT = 'רס״ן צביקה פרנקל'
 export const PHONE = '052-2901205'
@@ -15,10 +16,13 @@ export default function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="site-footer-inner">
-        <p className="site-footer-contact">
-          {CONTACT_LEAD} {CONTACT}
-          <a href={TEL} dir="ltr">{PHONE}</a>
-        </p>
+        <div className="site-footer-text">
+          <p className="site-footer-creator">{CREATOR}</p>
+          <p className="site-footer-contact">
+            {CONTACT_LEAD} {CONTACT}
+            <a href={TEL} dir="ltr">{PHONE}</a>
+          </p>
+        </div>
         <svg className="site-footer-mark" viewBox="0 0 360.14 84.24" role="img" aria-label="ARTECH">
           <path d="M129.74,57.39v6.65h-8.18v-1.46c0-3-.15-5.85-.51-8.55h-25.5c-.37,2.7-.51,5.55-.51,8.55v1.46h-8.18v-6.65h0c1.1-18.12,7.89-27.77,16.73-37.19h9.43c8.84,9.43,15.64,19.07,16.73,37.19h0ZM119.95,47.96c-2.19-9.13-6.43-16.08-11.62-20.9-5.26,4.82-9.5,11.76-11.69,20.9h23.31Z" />
           <path d="M172.85,57.32l3.91,6.72h-9.46l-9.06-15.86h-9.94v15.86h-8.33V26.92h-4.97v-6.72h25.65c12.93,0,17.24,4.6,17.24,13.74,0,7.53-2.85,12.2-10.89,13.74l5.85,9.65h0ZM148.3,41.53h11.33c7.53,0,9.94-2.48,9.94-7.38s-2.41-7.23-9.94-7.23h-11.33v14.61Z" />

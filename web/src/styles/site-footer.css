@@ -12,8 +12,10 @@
   display:flex;align-items:center;justify-content:space-between;gap:16px 28px;flex-wrap:wrap;
   padding:22px var(--content-gutter,clamp(28px,4vw,64px)) calc(22px + env(safe-area-inset-bottom));
 }
-.site-footer-contact{margin:0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+.site-footer-text{display:grid;gap:6px;
   font-size:clamp(15px,1.15vw,17px);font-weight:700;color:var(--ink,#3c2c1d)}
+.site-footer-creator{margin:0}
+.site-footer-contact{margin:0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .site-footer-contact a{color:var(--maroon-deep,#571820);text-decoration:none;font-variant-numeric:tabular-nums;
   border-bottom:1px solid var(--gold-soft,#d9b45b);padding-bottom:1px}
 .site-footer-contact a:hover{color:var(--stamp,#a5322f);border-bottom-color:currentColor}
