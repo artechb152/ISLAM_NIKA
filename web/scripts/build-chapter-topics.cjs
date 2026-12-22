@@ -13,6 +13,7 @@ const out = { $note: 'נבנה ב-scripts/build-chapter-topics.cjs (npm run topi
 function collect(o, keys, set) {
   if (Array.isArray(o)) return o.forEach((x) => collect(x, keys, set))
   if (!o || typeof o !== 'object') return
+  if (o.omitted === true) return /* a fragment the page no longer prints teaches no term */
   for (const [k, v] of Object.entries(o)) {
     if (k.startsWith('$')) continue
     if (keys.includes(k) && typeof v === 'string') set.add(v)
@@ -22,7 +23,7 @@ function collect(o, keys, set) {
 }
 const read = (p) => (fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null)
 
-for (let n = 1; n <= 16; n++) {
+for (let n = 1; n <= 15; n++) {
   const set = new Set()
   const dir = n === 1 ? path.join(root, 'chapter1', 'article') : path.join(root, `chapter${n}`)
   const layout = read(path.join(dir, 'layout.json'))

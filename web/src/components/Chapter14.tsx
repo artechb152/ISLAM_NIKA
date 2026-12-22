@@ -1,39 +1,38 @@
 'use client'
 
-/* Chapter 14 — מוטיבים אסלאמיים מתוך המודיעין הגלוי.
+/* Chapter 14 — ציר זמן בראשית האסלאם.
 
-   Same product as chapters 2, 5, 6, 8, 9 and 10: masthead, rail, type scale, reveal and every
+   Same product as chapters 2, 5, 6 and 8–10: masthead, rail, type scale, reveal and every
    colour come from chapter6-article.css, which the route layout loads first;
    chapter14-article.css adds only this chapter's devices.
 
-   THE SHAPE — a scrolling article in three sections (the user, 3.11.2026): the open source,
-   then the two cases the source analyses — al-Sharaa in the Umayyad Mosque, Naim Qassem.
-   Both cases run the same pattern in the source — context, the speech, the question „אלו
-   מוטיבים…?", lettered motifs, a summary — and that pattern is what the chapter teaches.
+   THE SHAPE. The source chapter is one table — year · event · region of influence, 23 rows,
+   six merged region cells — and not one sentence of prose. The user chose (3.11.2026) a
+   ruler drawn to scale over a sticky map: chapter 5's parchment plate fills the screen
+   (rule 56) and the rows pass over it one card at a time, while the stage stands up the
+   table's three columns — the ruler, the place the event names, and the region cell
+   (components/chapter14/TimelineMap.tsx). Three sections, cut where the region cells
+   change; their titles are spans of years, derived and checked (rule 32).
 
-   THE ONE DEVICE — the motifs of 02 as a full-screen scene (round 3, after „משעמם, מעייף
-   לקריאה ומסודר על הפנים"): §7–§8 are read once as a document, then the question and the six
-   motifs ride the scroll, each over its own painting — chapter 6's prayer day (rules 54, 56).
-   Round 2's pressable reading (the speech sticky beside the motif cards, a pressed motif
-   lighting its span) was two streams side by side; `points` stays in passages.json and in the
-   gate, unprinted. 03: each motif beside its painting, the sides alternating.
+   THE SOURCE IS PRINTED AS IT IS, its date errors included — Siffin 656 / the Camel 657,
+   „758" for the Mongol conquest (the user's decision; concept/chapter14/DECISIONS.md).
 
    AND NO CHECKS. Every question lives at /chapter14/practice.
 
-   WHAT THIS FILE MAY NOT DO: write a sentence. Every string comes from passages.json
-   through text(), addressed by its §N.fragment, and concept/chapter14/verify-chapter14.mjs
-   fails if a fragment is printed twice or dropped. Labels are cut out of a fragment's own
-   sentence ({from, cut}, rule 27) or are editorial (layout.json, rule 24). */
+   WHAT THIS FILE MAY NOT DO: write a word of the table. Every row comes from passages.json
+   by its §N; layout.json says which rows each section prints, and
+   concept/chapter14/verify-chapter14.mjs fails if a row is printed twice or dropped. */
 
 import SiteFooter from '@/components/SiteFooter'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import ChapterSearch from '@/components/chapter6/ChapterSearch'
-import { clamp01, Scrolly, seg, type ScrollyState } from '@/components/chapter6/scrolly'
+import { Scrolly } from '@/components/chapter6/scrolly'
+import TimelineMap from '@/components/chapter14/TimelineMap'
 import MarkToNotebook from '@/components/MarkToNotebook'
-import { CH14, em, frag, text, tr } from '@/lib/chapter14/content'
-import layoutData from '@/lib/chapter14/layout.json'
+import { allChapters } from '@/lib/chapters-data'
+import { CH14, HEAD, LAYOUT, REGIONS, row } from '@/lib/chapter14/content'
 import {
   completedSections,
   markContentComplete,
@@ -44,136 +43,25 @@ import {
   SECTION_ORDER,
 } from '@/lib/chapter14/progress'
 
-const ART = '/assets/chapter14/'
-
-/** a device label: words cut out of one fragment's sentence (rule 27) */
-interface Cut { from: string; cut: string[] }
-/** a paragraph: one fragment, or several sentences of one § joined back together (chapter 10) */
-type Para = string | string[]
-/** 04's motifs: a lettered motif beside its cut-out (`art`), or the prose that runs between */
-interface Group { art?: string; paras: Para[] }
-interface LayoutSection {
-  id: string
-  title: string
-  /** years, Latin or Arabic beside the title; empty for none */
-  term: string
-  slots: Record<string, unknown[]>
-  /** sub-headings, keyed by the slot each one opens — editorial, like a heading (rule 24) */
-  subs?: Record<string, string>
-  link?: Cut & { href: string }
-  /** 03: one full-screen frame per motif (s-<name>.jpg) — editorial, like a heading */
-  art?: string[]
-}
-const LAYOUT = layoutData as unknown as { sections: LayoutSection[] }
 const SECTIONS = LAYOUT.sections
-
-const meta = (id: string): LayoutSection => {
+const meta = (id: string) => {
   const s = SECTIONS.find((x) => x.id === id)
   if (!s) throw new Error(`chapter 14: unknown section ${id}`)
   return s
 }
-/** one slot, read from layout.json — the JSX names the slot, never the refs, so the gate's
-    „exactly once" walk over layout.json is a walk over what is printed */
-function slot<T = Para>(sectionId: string, name: string): T[] {
-  const refs = meta(sectionId).slots[name]
-  if (!refs) throw new Error(`chapter 14: unknown slot ${sectionId}/${name}`)
-  return refs as T[]
-}
-const refsOf = (p: Para): string[] => (Array.isArray(p) ? p : [p])
-
-/** The words of a device label, checked against the sentence they are cut from. */
-const one = ({ from, cut }: Cut): string => {
-  const t = frag(from).text ?? ''
-  if (!t.includes(cut[0])) throw new Error(`chapter 14: label "${cut[0]}" is not in ${from}`)
-  return cut[0]
+const chapterTitle = (n: number): string => {
+  const c = allChapters.find((x) => x.number === n)
+  if (!c) throw new Error(`chapter 14: no chapter ${n}`)
+  return c.title
 }
 
-/* ---------------- text primitives ---------------- */
-
-interface Span { phrase: string; render: (inner: React.ReactNode, key: string) => React.ReactNode }
-
-function paint(t: string, spans: Span[], found: Set<string>, key: string): React.ReactNode[] {
-  for (const sp of spans) {
-    const i = t.indexOf(sp.phrase)
-    if (i < 0) continue
-    found.add(sp.phrase)
-    return [
-      ...paint(t.slice(0, i), spans, found, `${key}b`),
-      sp.render(sp.phrase, `${key}m`),
-      ...paint(t.slice(i + sp.phrase.length), spans, found, `${key}a`),
-    ]
-  }
-  return t ? [t] : []
-}
-
-/** Paint a fragment: `.key` maroon — the idea; `.ch14-tr` gold — a term being taught (rule
-    38). Longest first, so a phrase that contains another wins. In development a phrase that
-    is not found shouts, as in chapter 3. */
-function sentence(r: string, body = text(r)): React.ReactNode[] {
-  const spans: Span[] = [
-    ...em(r).map((phrase) => ({ phrase, render: (x: React.ReactNode, k: string) => <b className="key" key={k}>{x}</b> })),
-    ...tr(r).map((phrase) => ({ phrase, render: (x: React.ReactNode, k: string) => <b className="ch14-tr" key={k}>{x}</b> })),
-  ].sort((a, b) => b.phrase.length - a.phrase.length)
-  const found = new Set<string>()
-  const out = paint(body, spans, found, r)
-  if (process.env.NODE_ENV !== 'production' && body === text(r)) {
-    for (const s of spans) if (!found.has(s.phrase)) console.error(`chapter 14: ${r} — "${s.phrase}" not painted`)
-  }
-  return out
-}
-
-/** A motif's lettered opening („א. פסוקי קוראן בתחילת הנאום") set as its heading, the rest of
-    the sentence after it on the same line. Both halves are the one sentence, cut at the end of
-    `head` — nothing is added. Any other fragment is painted as it is. */
-function Sentence({ r }: { r: string }) {
-  const f = frag(r)
-  if (!f.head) return <>{sentence(r)}</>
-  return (
-    <>
-      <b className="ch14-mt">{f.head}</b>
-      {sentence(r, text(r).slice(f.head.length))}
-    </>
-  )
-}
-
-/** One paragraph: its sentences, in order, joined by a space as the source joins them. */
-function P({ p, className }: { p: Para; className?: string }) {
-  const refs = refsOf(p)
-  return (
-    <p className={className} data-reveal>
-      {refs.map((r, i) => <Fragment key={r}>{i > 0 && ' '}<Sentence r={r} /></Fragment>)}
-    </p>
-  )
-}
-
-/** chapter 6's sub-heading (`h3.scrolly-env`): Kedem, --sub, maroon, a 2px rule under it */
-function Sub({ s, n }: { s: string; n: string }) {
-  const title = meta(s).subs?.[n]
-  return title ? <h3 className="scrolly-env" data-reveal>{title}</h3> : null
-}
-
-/** A slot as paragraphs, opened by its sub-heading when layout.json gives it one. */
-function T({ s, n, className }: { s: string; n: string; className?: string }) {
-  return (
-    <>
-      <Sub s={s} n={n} />
-      {slot(s, n).map((p) => <P key={refsOf(p)[0]} p={p} className={className} />)}
-    </>
-  )
-}
-
-/** The section heading, part for part as chapter 6 sets it. A term that is years or Latin
-    runs LTR so it does not flip; only Arabic takes lang="ar". */
+/** The section heading, part for part as chapter 6 sets it. The title is a span of years:
+    numbers, run LTR so it does not flip. No term — the table names no period. */
 function Head({ id }: { id: string }) {
-  const s = meta(id)
-  const arabic = /[؀-ۿ]/.test(s.term)
   return (
     <header className="section-heading" data-reveal>
       <div>
-        <h2 id={`${id}-title`}>{s.title}</h2>
-        {s.term && (arabic
-          ? <span className="section-term" lang="ar" dir="rtl">{s.term}</span>
-          : <span className="section-term is-years" dir="ltr">{s.term}</span>)}
+        <h2 id={`${id}-title`} dir="ltr">{meta(id).title}</h2>
       </div>
       <div className="title-ornament section-ornament" aria-hidden="true"><span /></div>
     </header>
@@ -188,122 +76,74 @@ function Section({ id, className = '', children }: { id: string; className?: str
   )
 }
 
-/* ---------------- devices ---------------- */
-
-/** Chapter 6's `.bleed-aside`: a transparent watercolour cut beside the words, no frame and
-    no caption (rule 45). `flipped` puts it on the reading edge; the sides alternate down the
-    chapter, as chapter 6's two cut-outs do. */
-function Aside({ img, flipped, children }: { img: string; flipped?: boolean; children: React.ReactNode }) {
+/** The source's own table, whole, before the stage (the user, 4.11: „נטו טבלה של ציר זמן").
+    Laid out as pages 111–112 lay it out: three columns under §0's headings, each geography
+    cell merged down the rows it covers (passages.json `regions`). Every row here is printed
+    again on the stage — a deliberate second copy, like chapter 3's comic beside its fold. */
+function Table() {
   return (
-    <div className={`bleed-aside ch14-aside${flipped ? ' is-flipped' : ''}`}>
-      <div className="bleed-aside-art" aria-hidden="true">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`${ART}${img}.webp`} alt="" loading="lazy" decoding="async" />
-      </div>
-      <div className="bleed-aside-body">{children}</div>
+    <div className="ch14-table-wrap" data-reveal>
+      <table className="ch14-table">
+        <thead>
+          <tr><th scope="col">{HEAD.year}</th><th scope="col">{HEAD.event}</th><th scope="col">{HEAD.region}</th></tr>
+        </thead>
+        <tbody>
+          {REGIONS.map((g) =>
+            g.rows.map((r, i) => (
+              <tr key={r} className={i === 0 ? 'is-first' : undefined}>
+                <td className="ch14-t-year"><bdi dir="ltr">{row(r).year}</bdi></td>
+                <td className="ch14-t-event">{row(r).text}</td>
+                {i === 0 && <td className="ch14-t-region" rowSpan={g.rows.length}>{g.text}</td>}
+              </tr>
+            )),
+          )}
+        </tbody>
+      </table>
     </div>
   )
 }
 
-/** A painting the width of the window that opens a section the way the banner opens the
-    chapter — chapter 9's film band, still, with the section heading set on it. */
-function Band({ img, children }: { img: string; children: React.ReactNode }) {
+/** The table's own column headings (§0), printed once, as the key to the stage: each one
+    stands beside the mark that carries that column on the map (rule 58). */
+function Legend() {
   return (
-    <div className="ch14-band">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`${ART}${img}.jpg`} alt="" aria-hidden="true" loading="lazy" decoding="async" />
-      {children}
+    <dl className="ch14-legend" data-reveal>
+      <div><dt><i className="ch14-glyph is-year" aria-hidden="true" /></dt><dd>{HEAD.year}</dd></div>
+      <div><dt><i className="ch14-glyph is-event" aria-hidden="true" /></dt><dd>{HEAD.event}</dd></div>
+      <div><dt><i className="ch14-glyph is-region" aria-hidden="true" /></dt><dd>{HEAD.region}</dd></div>
+    </dl>
+  )
+}
+
+/** One row of the table: its year, its event, and — when the event is told elsewhere on
+    the site — the chapter that tells it (layout.json `links`, each backed by a sentence of
+    that chapter; the gate checks). */
+function Card({ r }: { r: string }) {
+  const { year, text } = row(r)
+  const link = LAYOUT.links[r]
+  return (
+    <div className="ch14-card">
+      <span className="ch14-year" dir="ltr">{year}</span>
+      <p className="ch14-event">{text}</p>
+      {link && (
+        <Link className="ch14-link" href={`/chapter${link.ch}`}>
+          <span>פרק {link.ch} · {chapterTitle(link.ch)}</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+        </Link>
+      )}
     </div>
   )
 }
 
-/** The question the source puts before its motifs, as the sub-heading of the movement. */
-function Question({ s }: { s: string }) {
-  const [r] = slot<string>(s, 'question')
-  return <h3 className="scrolly-env ch14-q" data-reveal>{text(r)}</h3>
-}
-
-/** The motifs' stage: one painting per motif filling the screen, crossfading CONTINUOUSLY
-    with the scroll (p = step + t) — chapter 6's prayer day. Step 0 is the question, over the
-    first painting; step k is motif k. Decorative: every fact is in the cards. */
-function MotifStage({ step, t, frames }: ScrollyState & { frames: string[] }) {
-  const p = step + t
+/** A section's rows over the sticky plate — chapter 6's full-screen stage. */
+function Stage({ id }: { id: string }) {
+  const rows = meta(id).rows
   return (
-    <div className="st st-photo">
-      {frames.map((img, i) => {
-        const from = i === 0 ? 0 : i + 1
-        const next = i + 1 < frames.length ? i + 2 : undefined
-        const alphaIn = i === 0 ? 1 : seg(p, from - 0.92, from + 0.08)
-        const alphaOut = next === undefined ? 1 : 1 - seg(p, next - 0.92, next + 0.08)
-        return (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img key={img} src={`${ART}s-${img}.jpg`} alt="" loading={i === 0 ? 'eager' : 'lazy'} decoding="async"
-            style={{ opacity: clamp01(Math.min(alphaIn, alphaOut)) }} />
-        )
-      })}
-      <span className="st-veil" />
-    </div>
-  )
-}
-
-/** 03's motifs — a sequence, so it scrolls (rule 54): the question, then six lettered
-    motifs, each on its own screen over its own painting (rule 56), its sentences as short
-    paragraphs in the card. */
-function MotifScene() {
-  const frames = meta('motifs').art ?? []
-  const [q] = slot<string>('motifs', 'question')
-  return (
-    <div className="ch14-scene">
-      <Scrolly full art={(st) => <MotifStage {...st} frames={frames} />}>
-        <h3 className="ch14-scene-q">{text(q)}</h3>
-        {slot<string[]>('motifs', 'motifs').map((card) => (
-          <div key={card[0]}>
-            {card.map((r) => <p key={r}><Sentence r={r} /></p>)}
-          </div>
-        ))}
+    <div className="ch14-stage">
+      <Scrolly full art={(s) => <TimelineMap {...s} rows={rows} />}>
+        {rows.map((r) => <Card key={r} r={r} />)}
       </Scrolly>
     </div>
-  )
-}
-
-/** §16 and §17 — what the case teaches. In §17 the source's own „כאן" is a link (page 107
-    of the booklet); the URL lives in layout.json and the word is cut from the sentence. */
-function MotifsClose() {
-  const s = meta('motifs')
-  const [r16, r17] = slot<string>('motifs', 'close')
-  const word = one(s.link!)
-  const t = text(r17)
-  const i = t.lastIndexOf(word)
-  return (
-    <>
-      <Sub s="motifs" n="close" />
-      <P p={r16} />
-      <p className="ch14-link" data-reveal>
-        {t.slice(0, i)}
-        <a href={s.link!.href} target="_blank" rel="noopener noreferrer">{word}</a>
-        {t.slice(i + word.length)}
-      </p>
-    </>
-  )
-}
-
-/** 04 — each lettered motif beside its painting, frameless, the sides alternating; the
-    source's „חשוב לציין" paragraphs run between them as prose. */
-function Motifs({ s }: { s: string }) {
-  let k = 0
-  return (
-    <>
-      {slot<Group>(s, 'motifs').map((g) => {
-        const key = refsOf(g.paras[0])[0]
-        if (!g.art) return <Fragment key={key}>{g.paras.map((p) => <P key={refsOf(p)[0]} p={p} />)}</Fragment>
-        const flipped = k++ % 2 === 1
-        return (
-          <Aside key={key} img={g.art} flipped={flipped}>
-            {g.paras.map((p) => <P key={refsOf(p)[0]} p={p} />)}
-          </Aside>
-        )
-      })}
-    </>
   )
 }
 
@@ -475,7 +315,7 @@ export default function Chapter14() {
                     onClick={() => { onMenuJump(); setDrawer(false) }}
                   >
                     <span className="menu-num">{String(i + 1).padStart(2, '0')}</span>
-                    <span className="menu-label">{s.title}</span>
+                    <span className="menu-label"><bdi dir="ltr">{s.title}</bdi></span>
                     {doneSections.has(s.id) && (
                       <svg className="menu-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7.5" /></svg>
                     )}
@@ -495,59 +335,35 @@ export default function Chapter14() {
 
         <div className="chapter-content">
           <div className="chapter-layout">
-            <main className="chapter-article" ref={articleRef}>
+            <main className="chapter-article ch14" ref={articleRef}>
 
-              {/* ============ 01 · the open source ============ */}
-              <Section id="osint" className="opening-section">
-                {/* the banner: old Damascus rooftops in bright morning light, dishes and
-                    antennas on the roofs (rule 42) — a still, no film */}
-                <div className="ch6-hero">
-                  <div className="ch6-hero-media" aria-hidden="true" style={{ backgroundImage: `url('${ART}hero.jpg')` }} />
+              {/* ============ 01 · 570–632 ============ */}
+              <Section id="s570" className="opening-section">
+                {/* the banner: the chapter's own plate, bright parchment under the shared veil
+                    (rule 42) — no asset was generated for it */}
+                <div className="ch6-hero ch14-hero">
+                  <div className="ch6-hero-media" aria-hidden="true" style={{ backgroundImage: "url('/assets/chapter5/umar-map.jpg')" }} />
                   <div className="ch6-hero-copy">
                     <h1 id="chapter-title" className="ch6-hero-title">{CH14.title}</h1>
+                    <p className="ch14-hero-range">{CH14.range}</p>
                   </div>
                 </div>
-                <Head id="osint" />
-                {/* §0 says it: from the newspaper and the radio to the palm of the hand */}
-                <Aside img="osint-media" flipped>
-                  <T s="osint" n="lead" />
-                </Aside>
-                {/* §2 — why the chapter exists, set as its one statement */}
-                <T s="osint" n="statement" className="ch14-statement" />
-                <T s="osint" n="duty" />
-                <T s="osint" n="more" />
-                <T s="osint" n="remarks" />
+                <Table />
+                <Head id="s570" />
+                <Legend />
+                <Stage id="s570" />
               </Section>
 
-              {/* ============ 02 · Syria — the sermon ============ */}
-              <Section id="syria">
-                <Band img="syria-wide"><Head id="syria" /></Band>
-                <T s="syria" n="context" />
-                {/* the sermon beside the minbar it was given from */}
-                <Sub s="syria" n="speech" />
-                <Aside img="minbar-cut">
-                  {slot('syria', 'speech').map((p) => <P key={refsOf(p)[0]} p={p} />)}
-                </Aside>
-                <T s="syria" n="mosque" />
+              {/* ============ 02 · 634–661 ============ */}
+              <Section id="s634">
+                <Head id="s634" />
+                <Stage id="s634" />
               </Section>
 
-              {/* ============ 03 · the motifs in the sermon ============ */}
-              <Section id="motifs">
-                <Head id="motifs" />
-                <MotifScene />
-                <MotifsClose />
-              </Section>
-
-              {/* ============ 04 · Hezbollah ============ */}
-              <Section id="hezbollah">
-                <Head id="hezbollah" />
-                <Aside img="lectern-cut" flipped>
-                  <T s="hezbollah" n="context" />
-                </Aside>
-                <Question s="hezbollah" />
-                <Motifs s="hezbollah" />
-                <T s="hezbollah" n="close" />
-                <T s="hezbollah" n="last" className="ch14-last" />
+              {/* ============ 03 · 680–874 ============ */}
+              <Section id="s680">
+                <Head id="s680" />
+                <Stage id="s680" />
               </Section>
 
               {/* the close, identical in every chapter (rule 33) */}

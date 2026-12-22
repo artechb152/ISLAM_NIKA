@@ -26,6 +26,7 @@
    skipped here. Chapter 1's article loads it like every chapter; the old game at /chapter1-game does not. */
 import '@/styles/site-chrome.css'
 import A11yPanel, { A11Y_BOOT } from '@/components/A11yPanel'
+import { RENUMBER_BOOT } from '@/lib/renumber-boot'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
@@ -162,7 +163,7 @@ export default function SiteChrome() {
   return (
     <>
       {/* applies saved accessibility preferences before the first paint */}
-      <script dangerouslySetInnerHTML={{ __html: A11Y_BOOT + NAV_BOOT }} />
+      <script dangerouslySetInnerHTML={{ __html: RENUMBER_BOOT + A11Y_BOOT + NAV_BOOT }} />
       <a className="site-skip" href="#main" onClick={skip}>
         דילוג לתוכן
       </a>

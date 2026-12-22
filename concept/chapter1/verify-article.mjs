@@ -2,11 +2,11 @@
 
    1. רצף    — לכל § שב-passages.json, הקטעים שלו יחד זהים לסעיף ב-SOURCE-TEXT.md
                אחרי הסרת רווחים ופיסוק: לא „כל קטע נמצא במקור" אלא „הקטעים הם הסעיף".
-   2. תוויות — em/tr תת-מחרוזת של המשפט שלהם; כל תווית במפת הדרך, בכרטיסי האימפריות, בכתוביות הסרטון, בלוחות האלילים ובכרטיסי המילים
+   2. תוויות — em/tr תת-מחרוזת של המשפט שלהם; כל תווית במפת הדרך, בכרטיסי האימפריות, בכתוביות הסרטון ובלוחות האלילים
                תת-מחרוזת של הקטע שממנו נחתכה. העורכי (כותרות מקטעים ומשנה) מוצהר בשמו.
    3. פעם אחת — כל קטע נצרך ב-layout.json בדיוק פעם אחת, ו-Chapter1Article.tsx כותב
                כל ref של `uses` פעם אחת בדיוק — ולא מפנה לשום ref אחר.
-   4. היקף   — לכל § של המקור (§0–§48) יש קטעים, ואין § שאינו במקור.
+   4. היקף   — לכל § של המקור (§0–§29, נוסח המרצה מ-22.12.2026) יש קטעים, ואין § שאינו במקור.
    5. נכסים  — כל ציור שהמאמר מפנה אליו (img="…", הסרטון והפוסטר שלו) קיים בדיסק.
 
    ריצה: node concept/chapter1/verify-article.mjs */
@@ -41,12 +41,13 @@ for (const [id, frags] of Object.entries(P)) {
 
 const textOf = (ref) => { const [s, f] = ref.split('.'); return P[s]?.find((x) => x.id === f)?.text ?? '' }
 
-/* 2 · תוויות המפה — חתוכות מ-§7/§8, ואין על המפה שם שהמקור לא נותן */
+/* 2 · תוויות המפה — חתוכות מ-§3/§4/§5, ואין על המפה שם שהמקור לא נותן */
 const R = L.route
 const cutR = (where, label, ref) => { if (!textOf(ref).includes(label)) errors.push(`route/${where}: „${label}" אינו ב-${ref}`) }
-cutR('start', R.start.label, R.start.from)
+if (R.start) cutR('start', R.start.label, R.start.from)
 for (const g of R.goods) cutR('goods', g.label, g.from)
-for (const e of R.empires) { cutR(e.side, e.label, e.from); cutR(e.side + '/tribe', e.tribe, e.from) }
+for (const e of R.empires) { cutR(e.side, e.label, e.from); if ('tribe' in e) errors.push(`route/${e.side}: tribe לכל אימפריה — המקור אינו משייך שבט לאימפריה`) }
+cutR('tribes', R.tribes.cut, R.tribes.from)
 if (R.points.length < 2) errors.push('route: אין דרך')
 for (const [x, y] of R.points) if (!(x >= 0 && x <= 1 && y >= 0 && y <= 1)) errors.push(`route: נקודה מחוץ לציור ${x},${y}`)
 
@@ -62,14 +63,13 @@ for (const c of L.film.cues) {
   prev = c.end
 }
 
-/* 2 · האלילים בשמם, שלוש המילים */
-for (const c of [L.words.caption]) if (!textOf(c.from).includes(c.cut)) errors.push(`„${c.cut}" אינו ב-${c.from}`)
+/* 2 · האלילים בשמם */
+if (L.words) errors.push('layout.words — כרטיסי המילים ירדו עם הנוסח הקודם (22.12.2026)')
 const once = (ref, w, where) => { if (textOf(ref).split(w).length !== 2) errors.push(`${where}: „${w}" אינו ב-${ref} פעם אחת בדיוק`) }
 for (const row of L.idols.rows) {
   if (!textOf(row.from).includes(row.caption)) errors.push(`idols: „${row.caption}" אינו ב-${row.from}`)
   for (const n of row.names) once(row.from, n, 'idols')
 }
-for (const c of L.words.cards) for (const w of [c.front, c.back, c.note].filter(Boolean)) once(L.words.caption.from, w, 'words')
 
 const EDITORIAL = {
   ...Object.fromEntries(L.sections.map((s) => [s.id, s.title])),

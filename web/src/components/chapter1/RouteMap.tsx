@@ -6,7 +6,7 @@
    viewport behind the reading, the source's sentences ride over it in parchment cards,
    and the scroll drives the scene. What is new here is the caravan: a medallion cut from
    the opening painting, walking the dotted road from the south northward as the reader
-   reads §7 — the road the tribes kept.
+   reads §5 — the trade routes the nomads mediated.
 
    THE ROAD IS MEASURED, NOT DRAWN BY EYE (rule 65). The plate's own dots were found by
    colour (b<30, r−g>38), chained from the southern village upward, and checked by
@@ -15,22 +15,26 @@
    one frame — so they cannot drift apart.
 
    NOTHING ON THE MAP IS INFERRED (rule 25). The plate carries no lettering; the only
-   words on it are cut from §7 and §8. The two empires stand at the top edge, north-west
-   and north-east, because §3 and §4 put them there — off the map, beyond the road. No
-   place on the road is named that the source does not name. */
+   words on it are cut from §3, §4 and §5. The two empires stand at the top edge, north-west
+   and north-east, because §4 and §3 put them there — off the map, beyond the road. No
+   place on the road is named that the source does not name: since the lecturer's text
+   (22.12.2026) the road's start has no name and the caravan carries no goods, and the two
+   frontier tribes stand together at the road's northern end — §5 does not say which
+   empire each served. */
 
 import { useEffect, useRef, useState } from 'react'
 import { clamp01, seg, type ScrollyState } from '@/components/chapter6/scrolly'
-import { LAYOUT } from '@/lib/chapter1/article/content'
+import { LAYOUT, cut, cutOf } from '@/lib/chapter1/article/content'
 
 const A = '/assets/chapter1/article/'
 const R = LAYOUT.route
 const SRC = R.width / R.height
 
-/* the steps of the Scrolly this map belongs to: §6, §7, §8 */
-const STEP_ROAD = 1
-const STEP_EMPIRES = 2
-/* how far up the road the caravan is when §7's card is done (the rest is walked under §8) */
+/* the steps of the Scrolly this map belongs to: §5.a (the nomads and the trade routes),
+   §5.b (the frontier tribes) */
+const STEP_ROAD = 0
+const STEP_EMPIRES = 1
+/* how far up the road the caravan is when §5.a's card is done (the rest is walked under §5.b) */
 const ROAD_AT_7 = 0.66
 
 /* --- the road as one polyline, in SOURCE pixels so its lengths are true --- */
@@ -110,6 +114,7 @@ export default function RouteMap({ step, t }: ScrollyState) {
   const goods = step >= STEP_ROAD
   const empires = step >= STEP_EMPIRES
   const start = R.points[0]
+  const north = R.points[R.points.length - 1]
 
   return (
     <div className={'ch1-map' + (fr.narrow ? ' is-narrow' : '')} ref={ref} dir="ltr">
@@ -137,10 +142,10 @@ export default function RouteMap({ step, t }: ScrollyState) {
         />
       </svg>
 
-      {/* where the road starts — the source's own word for it */}
+      {/* where the road starts — named only by the source's own word for it (none since 22.12) */}
       <span className="ch1-map-place" style={{ left: pct(fx(start[0])), top: pct(fy(start[1])) }} aria-hidden="true">
         <i />
-        <b dir="rtl">{R.start.label}</b>
+        {R.start && <b dir="rtl">{cut(R.start)}</b>}
       </span>
 
       {/* the caravan, and what it carries */}
@@ -150,12 +155,24 @@ export default function RouteMap({ step, t }: ScrollyState) {
         aria-hidden="true"
       >
         <span className="ch1-caravan-coin" style={{ backgroundImage: `url(${A}hero-poster.jpg)` }} />
-        <span className={'ch1-caravan-goods' + (goods ? ' is-on' : '')} dir="rtl">
-          {R.goods.map((g) => <b key={g.label}>{g.label}</b>)}
-        </span>
+        {R.goods.length > 0 && (
+          <span className={'ch1-caravan-goods' + (goods ? ' is-on' : '')} dir="rtl">
+            {R.goods.map((g) => <b key={g.label}>{cut(g)}</b>)}
+          </span>
+        )}
       </span>
 
-      {/* the two empires, off the map to the north — and the tribe that served each */}
+      {/* the two frontier tribes, together, where the road reaches the north (§5.b) */}
+      <span
+        className={'ch1-map-tribes' + (empires ? ' is-on' : '')}
+        style={{ left: pct(fx(north[0])), top: pct(fy(north[1])) }}
+        dir="rtl"
+        aria-hidden="true"
+      >
+        {cutOf(R.tribes)}
+      </span>
+
+      {/* the two empires, off the map to the north */}
       {R.empires.map((e) => (
         <span
           key={e.side}
@@ -168,8 +185,7 @@ export default function RouteMap({ step, t }: ScrollyState) {
         >
           <span className="ch1-empire-arrow" />
           <span className="ch1-empire-text" dir="rtl">
-            <b>{e.label}</b>
-            <span>{e.tribe}</span>
+            <b>{cut(e)}</b>
           </span>
         </span>
       ))}

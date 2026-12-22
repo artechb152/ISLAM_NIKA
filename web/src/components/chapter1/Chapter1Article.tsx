@@ -8,20 +8,21 @@
    (masthead, rail, search, notebook, progress, the closing block), chapter 6's sheet first.
    The game itself lives on, unlinked, at /chapter1-game.
 
-   THE SHAPE — eight sections, the source's nine headings in their order; „אלילים נוספים"
-   (§43–§44, two sentences) is a sub-heading inside „עבודת האלילים" (rule 28). How each
-   section carries its picture, alternated so no two neighbours repeat one (chapter 9,
-   „לא הכל אותו דבר"):
+   THE SHAPE — eight sections. Since 22.12.2026 the text is the lecturer's (§0–§29, „במ"),
+   and the order is hers: the idols follow the tribes and the fairs, so „עבודת האלילים"
+   is fourth. How each section carries its picture, alternated so no two neighbours repeat
+   one (chapter 9, „לא הכל אותו דבר"):
      01  the banner film, then words
      02  two equal cards, the empires — no picture (no painting of either exists)
-     03  the route map, full screen (the pilot, unchanged)
-     04  a painting beside the prose (Yathrib)
-     05  the heading on a painting (the monastery)
-     06  the Abraha film — chapter 6's player, pressed and never scrolled (round 2)
-     07  a painting beside the prose (the idols' chamber), and the named idols as tablets
-         that light up (round 2)
-     08  the heading on a painting (the morning after), and §47's three words as cards
-         that turn over (round 2)
+     03  the route map, full screen (the pilot; since 22.12 §5's two cards ride it)
+     04  the heading on a painting (the idols' chamber), and al-Lat, al-Uzza and Manat as
+         tablets that light up (round 2)
+     05  a painting beside the prose (Yathrib)
+     06  the heading on a painting (the monastery)
+     07  the Abraha film — chapter 6's player, pressed and never scrolled (round 2)
+     08  the heading on a painting (the morning after)
+   Gone with the old text (22.12): „אלילים נוספים" and the five idols of 71:23, and §47's
+   three words as cards that turn over — the lecturer's §29 names no word.
    The crate (drag-the-goods) was cut on 9.11 („לא אהבתי") and nothing game-like came back.
    Round 2 also tried, and the user took back: a living map in 02/04/05/08 („למה שינית את
    מקטע 2?", „לא אהבתי את השינוי עם המפות") and arrows cast at Hubal's feet („מיותר").
@@ -42,7 +43,7 @@ import StoryFilm from '@/components/chapter6/StoryFilm'
 import MarkToNotebook from '@/components/MarkToNotebook'
 import SiteFooter from '@/components/SiteFooter'
 import RouteMap from '@/components/chapter1/RouteMap'
-import { CH1, LAYOUT, SECTIONS, cut, cutOf, em, meta, sub, text, tr, wordIn } from '@/lib/chapter1/article/content'
+import { CH1, LAYOUT, SECTIONS, cut, cutOf, em, meta, text, tr, wordIn } from '@/lib/chapter1/article/content'
 import {
   completedSections,
   markContentComplete,
@@ -108,9 +109,6 @@ function Head({ id }: { id: string }) {
       <div className="title-ornament section-ornament" aria-hidden="true"><span /></div>
     </header>
   )
-}
-function Env({ id, sectionId }: { id: string; sectionId: string }) {
-  return <h3 className="scrolly-env" data-reveal>{sub(sectionId, id)}</h3>
 }
 
 function Section({ id, className = '', children }: { id: string; className?: string; children: ReactNode }) {
@@ -178,7 +176,7 @@ function Empires({ nwBody, neBody }: { nwBody: ReactNode; neBody: ReactNode }) {
 /* ---------------- 06 · Abraha — the film ---------------- */
 
 /** Chapter 6's player, started only by the reader (the user: „בלחיצה ולא בגלילה"). The
-    captions are cut from §27–§30 and live in ONE place, layout.json `film.cues`, keyed by
+    captions are cut from §22–§24 and live in ONE place, layout.json `film.cues`, keyed by
     time: the styled captions and the VTT track for assistive tech are both built from it,
     so a new film needs only a new file and new times. No sound yet: the clip's track is the
     game's narration, which is not the source.
@@ -237,9 +235,9 @@ function AbrahaFilm() {
   )
 }
 
-/* ---------------- 07 · the idols by name ---------------- */
+/* ---------------- 04 · the idols by name ---------------- */
 
-/** The three goddesses of §43 and the five of 71:23 (§44) as tablets in a row each. They
+/** The three goddesses of §7 as tablets in a row (until 22.12 also the five of 71:23). They
     light one after another when the row reaches the middle of the screen (all at once
     under reduced motion); a tablet pressed marks its name in the sentence printed under
     the row. Reading, not a quiz: nothing is asked and nothing is hidden. */
@@ -297,62 +295,6 @@ function IdolNames({ refs }: { refs: string[] }) {
         </div>
       ))}
     </div>
-  )
-}
-
-/* ---------------- 08 · §47's three words ---------------- */
-
-/** the corner sign that a card turns over (chapter 2's cards carry a chevron for the same job) */
-function FlipMark() {
-  return (
-    <svg className="ch1-word-flip" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M4 10a8 8 0 0 1 14.5-3.5M20 4v4h-4M20 14a8 8 0 0 1-14.5 3.5M4 20v-4h4" />
-    </svg>
-  )
-}
-
-/** Three cards that turn over: the Hebrew meaning on the front, the Arabic word on the
-    back — only what §47 says (no Latin or Greek source words: they are not in it). Both
-    faces stay in the DOM, so search finds either. */
-function Words({ refs }: { refs: string[] }) {
-  const [r] = refs
-  const w = LAYOUT.words
-  const [open, setOpen] = useState<Set<string>>(new Set())
-  /* הפנים שנחשף נקרא בקול — שם הכפתור משתנה, אבל זה לא תמיד מוקרא; אזור חי שקיים תמיד */
-  const [said, setSaid] = useState('')
-  const flip = (k: string) => {
-    const turned = !open.has(k)
-    const c = w.cards.find((x) => x.front === k)
-    if (c) setSaid(wordIn(r, turned ? c.back : c.front) + (turned && c.note ? ' — ' + wordIn(r, c.note) : ''))
-    setOpen((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n })
-  }
-  return (
-    <>
-    <T refs={refs} />
-    <div className="ch1-words" data-reveal>
-      <p className="sr-only" role="status" aria-live="polite">{said}</p>
-      <ul className="ch1-words-cards">
-        {w.cards.map((c) => (
-          <li key={c.front}>
-            <button type="button" className={'ch1-word' + (open.has(c.front) ? ' is-flipped' : '')} aria-pressed={open.has(c.front)} onClick={() => flip(c.front)}>
-              {/* only the face that shows is read out: the back's word is the answer, and the
-                  card's name used to announce it before the card was turned (audit 11.11) */}
-              <span className="ch1-word-face is-front" aria-hidden={open.has(c.front) || undefined}>
-                <b>{wordIn(r, c.front)}</b>
-                <FlipMark />
-              </span>
-              <span className="ch1-word-face is-back" aria-hidden={!open.has(c.front) || undefined}>
-                <FlipMark />
-                <b lang="he">{wordIn(r, c.back)}</b>
-                {c.note && <small>{wordIn(r, c.note)}</small>}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <p className="ch1-words-caption">{cutOf({ ...w.caption, from: r })}</p>
-    </div>
-    </>
   )
 }
 
@@ -573,8 +515,8 @@ export default function Chapter1Article() {
                 <Head id="empires" />
                 <T refs={['§2.a']} />
                 <Empires
-                  nwBody={<StageP refs={['§3.a']} />}
-                  neBody={<><StageP refs={['§4.a', '§4.b']} /><StageP refs={['§5.a']} /></>}
+                  nwBody={<StageP refs={['§4.a']} />}
+                  neBody={<StageP refs={['§3.a']} />}
                 />
               </Section>
 
@@ -582,76 +524,63 @@ export default function Chapter1Article() {
               <Section id="tribes">
                 <Head id="tribes" />
                 {/* the journey: the painted map fills the screen, the caravan walks the
-                    road north while §7 is read, and the two empires arrive with §8 */}
+                    road north while §5.a is read, and the two empires and the frontier
+                    tribes arrive with §5.b */}
                 <div className="ch1-route">
                   <Scrolly full art={(s) => <RouteMap {...s} />}>
-                    <StageP refs={['§6.a']} />
-                    <StageP refs={['§7.a']} />
-                    <StageP refs={['§8.a']} />
+                    <StageP refs={['§5.a']} />
+                    <StageP refs={['§5.b']} />
                   </Scrolly>
                 </div>
-                <T refs={['§9.a', '§9.b', '§9.c']} />
+                <T refs={['§6.a']} />
               </Section>
 
-              {/* ============ 04 · Judaism in the peninsula ============ */}
+              {/* ============ 04 · idol worship ============ */}
+              <Section id="idols">
+                <Cover id="idols" img="idols" />
+                {/* the three goddesses by name, lit as the row arrives — §7 printed under them */}
+                <IdolNames refs={['§7.a']} />
+                <T refs={['§8.a']} />
+              </Section>
+
+              {/* ============ 05 · the Jews of the peninsula ============ */}
               <Section id="judaism">
                 <Head id="judaism" />
                 {/* Yathrib's oasis beside the sentences that name it (§10) */}
                 <Aside img="yathrib">
-                  <T refs={['§10.a']} />
+                  <T refs={['§9.a', '§10.a']} />
                   <T refs={['§11.a', '§12.a']} />
-                  <T refs={['§13.a']} />
                 </Aside>
-                <T refs={['§14.a', '§15.a']} />
-                <T refs={['§16.a', '§17.a']} />
+                <T refs={['§13.a']} />
               </Section>
 
-              {/* ============ 05 · Christianity in the peninsula ============ */}
+              {/* ============ 06 · Christianity in the peninsula ============ */}
               <Section id="christianity">
                 <Cover id="christianity" img="monastery-warm" />
-                <T refs={['§18.a', '§19.a']} />
-                <T refs={['§20.a', '§21.a', '§22.a']} />
-                {/* §23 — the chapter's one statement: the claim the whole chapter leans on */}
-                <T refs={['§23.a']} className="ch1-statement" />
-                <T refs={['§24.a', '§25.a']} />
+                <T refs={['§14.a', '§15.a']} />
+                <T refs={['§16.a', '§17.a', '§18.a']} />
+                {/* §19 — the chapter's one statement: the claim the whole chapter leans on */}
+                <T refs={['§19.a']} className="ch1-statement" />
+                <T refs={['§20.a', '§21.a']} />
               </Section>
 
-              {/* ============ 06 · Abraha ============ */}
+              {/* ============ 07 · Abraha ============ */}
               <Section id="abraha">
                 <Head id="abraha" />
-                <T refs={['§26.a']} />
+                <T refs={['§22.a']} />
                 {/* the film — pressed, never scrolled (the user: „בלחיצה ולא בגלילה") */}
                 <AbrahaFilm />
-                <T refs={['§27.a']} />
-                <T refs={['§28.a', '§29.a']} />
-                <T refs={['§30.a']} />
-                <T refs={['§31.a']} />
-              </Section>
-
-              {/* ============ 07 · idol worship ============ */}
-              <Section id="idols">
-                <Head id="idols" />
-                <T refs={['§32.a', '§33.a']} />
-                <T refs={['§34.a']} />
-                {/* Hubal's chamber: the statue among the others, the arrows on the floor */}
-                <Aside img="idols">
-                  <T refs={['§35.a', '§36.a', '§37.a']} />
-                  <T refs={['§38.a']} />
-                </Aside>
-                <T refs={['§39.a']} />
-                <T refs={['§40.a', '§41.a']} />
-                <T refs={['§42.a']} />
-                <Env id="more" sectionId="idols" />
-                <IdolNames refs={['§43.a', '§44.a']} />
+                <T refs={['§23.a']} />
+                <T refs={['§24.a', '§24.b']} />
+                <T refs={['§25.a']} />
+                <T refs={['§26.a']} />
               </Section>
 
               {/* ============ 08 · on the eve of Islam ============ */}
               <Section id="eve">
                 <Cover id="eve" img="ridge-warm" />
-                <T refs={['§45.a', '§46.a']} />
-                {/* §47 and its three words, turned over by the reader */}
-                <Words refs={['§47.a']} />
-                <T refs={['§48.a']} />
+                <T refs={['§27.a', '§28.a']} />
+                <T refs={['§29.a']} />
               </Section>
 
               {/* the close, identical in every chapter (rule 33) */}

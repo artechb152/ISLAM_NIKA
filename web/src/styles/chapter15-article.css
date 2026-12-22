@@ -1,187 +1,187 @@
-/* Chapter 15 — ציר זמן בראשית האסלאם.
+/* Chapter 15 — ימי ציון ואזכור.
 
    Loaded AFTER chapter6-article.css. Declares no colour, font or radius of its own: every
-   colour is a token from the shared sheet. The chapter's one shape is chapter 6's
-   full-screen stage filled with chapter 5's plate: the table's rows pass over it in cards,
-   and the stage carries the table's three columns — a ruler to scale (שנה), a pin where the
-   event names a place (אירוע), and the region cell washed onto the plate (גאוגרפיה). */
+   colour is a token from the shared sheet. The chapter's register is the DATE — one quiet
+   line under the heading of each Sunni occasion, a dated row for each Shi'i one — plus the
+   Eid greetings, the one statement, and the source's own „ראו לעיל" set as links. */
 
-/* THE RHYTHM — rule 78: a new sheet starts from this block. */
+/* THE RHYTHM — rule 78: the old chapter 14's block (motifs, archive/chapter14-motifs) (4.11 „תסדר את הריווחים": 40px between prose and a
+   device read as cramped beside chapter 6's 56–66 and the old chapter 14's 56). */
 :root{
   --flow-tight:14px;   /* sub-heading → its first line */
   --flow:14px;         /* paragraph → paragraph */
-  --flow-block:34px;   /* prose ↔ a device or picture */
-  --flow-lead:44px;    /* under a section heading */
+  --flow-block:56px;   /* prose ↔ a device or picture */
+  --flow-lead:56px;    /* under a section heading */
+  --flow-part:86px;    /* above a sub-heading: a new movement */
 }
 .chapter-article p{font-size:var(--read);line-height:1.85;color:var(--ink)}
-.chapter-article .article-section > .section-heading{margin-bottom:var(--flow-lead)}
-.chapter-article .article-section > .section-heading h2{font-variant-numeric:tabular-nums}
+.chapter-article > section > * + *{margin-top:var(--flow-block)}
+.chapter-article > section > p + p{margin-top:var(--flow)}
+.chapter-article > section > .section-heading + *,
+.chapter-article > section > .ch6-hero + .section-heading + *{margin-top:var(--flow-lead)}
+.chapter-article > section > .scrolly-env{margin-top:var(--flow-part)}
+.chapter-article > section > .scrolly-env + *{margin-top:calc(var(--flow-tight) * 2)}
+/* the statement is a <p>, but it is a block, not the next paragraph */
+.chapter-article > section > p + .ch15-statement{margin-top:var(--flow-block)}
+/* the date line belongs to its heading: the lead space goes under it, not above */
+.chapter-article > section > .section-heading + .ch15-when{margin-top:calc(var(--flow-lead) * -.45)}
+.chapter-article > section > .ch15-when + *{margin-top:var(--flow-lead)}
 
-/* ---------- the banner: the chapter's title and the span the source gives it ---------- */
-.chapter-article .ch15-hero-range{
-  margin:10px 0 0;font-family:var(--font-heading);font-weight:400;font-size:var(--sub);
-  line-height:1.3;color:var(--paper);opacity:.88;
-}
+.ch15-tr{font-weight:700;color:var(--gold-text)}
+.ch15-ar{font-family:"Segoe UI",Tahoma,sans-serif;unicode-bidi:isolate}
 
-/* ---------- the table: the source's pages 111–112, whole, before the stage ---------- */
-.ch15-table-wrap{margin:var(--flow-block) 0 calc(var(--flow-block) * 1.6);border:1px solid var(--edge);border-radius:16px;overflow:hidden;background:var(--paper)}
-.ch15-table{width:100%;border-collapse:collapse;font-size:17px;line-height:1.5;color:var(--ink)}
-.ch15-table th{font-family:var(--font-heading);font-weight:700;font-size:var(--read);color:var(--cream);background:var(--maroon-deep);text-align:start;padding:12px 18px;white-space:nowrap}
-.ch15-table td{padding:9px 18px;border-top:1px solid var(--edge);vertical-align:middle;text-align:start}
-.ch15-table tr.is-first td{border-top-color:var(--gold-soft)}
-.ch15-t-year{width:7.5em;font-family:var(--font-heading);font-weight:700;color:var(--stamp);font-variant-numeric:tabular-nums;white-space:nowrap}
-.ch15-t-event{color:var(--maroon-deep)}
-.ch15-t-region{width:26%;font-family:var(--font-heading);font-weight:700;color:var(--maroon);
-  background:color-mix(in srgb,var(--maroon) 7%,transparent);border-inline-start:1px solid var(--edge)}
-@media (max-width:640px){
-  .ch15-table{font-size:15px}
-  .ch15-table th,.ch15-table td{padding:8px 10px}
-  .ch15-table th{white-space:normal}
-  .ch15-t-year{width:auto}
-}
+/* the source's „ראו לעיל" — a link to the chapter it means; the words are the sentence's own */
+.chapter-article .ch15-link{color:var(--maroon);text-decoration:underline;text-decoration-color:rgba(138,39,51,.35);
+  text-underline-offset:4px;text-decoration-thickness:1.5px;transition:text-decoration-color .2s}
+.chapter-article .ch15-link:hover{text-decoration-color:var(--maroon)}
+.chapter-article .ch15-link:focus-visible{outline:2px solid var(--maroon);outline-offset:3px;border-radius:4px}
 
-/* ---------- the key: §0, the table's own column headings, once ---------- */
-.ch15-legend{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:12px clamp(22px,3vw,40px);margin:0 0 var(--flow-block)}
-.ch15-legend > div{display:flex;align-items:center;gap:10px}
-.ch15-legend dt{display:flex}
-.ch15-legend dd{margin:0;font-family:var(--font-heading);font-weight:700;font-size:var(--read);color:var(--maroon-deep)}
-.ch15-glyph{display:block;flex:none}
-/* שנה — a stretch of the ruler with one tick on it */
-.ch15-glyph.is-year{position:relative;width:2px;height:26px;margin-inline:6px;background:var(--gold-soft)}
-.ch15-glyph.is-year::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:11px;translate:-50% -50%;border-radius:50%;background:var(--maroon)}
-/* אירוע — a card */
-.ch15-glyph.is-event{width:30px;height:22px;border-radius:5px;background:var(--paper);border:1px solid var(--edge)}
-/* גאוגרפיה ומקום השפעה — the wash */
-.ch15-glyph.is-region{width:30px;height:22px;border-radius:5px;background:color-mix(in srgb,var(--maroon) 20%,transparent);border:1.5px dashed var(--maroon)}
+/* ---------- the date under a heading ---------- */
+.chapter-article .ch15-when{display:flex;align-items:center;gap:10px;font-family:var(--font-heading);font-weight:700;
+  font-size:clamp(18px,1.5vw,21px);line-height:1.3;color:var(--stamp)}
+/* a small gold crescent: the lunar month, not an ornament diamond */
+.ch15-when-mark{flex:none;width:20px;height:20px;border-radius:50%;box-shadow:inset -6px 0 0 0 var(--gold)}
 
-/* ---------- the stage ---------- */
-/* a row is one short line, not a paragraph: chapter 6's 74vh per step would make the table
-   seventeen screens long. The cards ride the WEST edge of the plate (the left), where no row
-   happens — the east is Iraq, which the last section is about. */
-/* steps are column-flex: the cross axis is the horizontal one, and in RTL its end is the left */
-.ch15-stage .scrolly-fullstage .scrolly-step{min-height:48vh;justify-content:center;align-items:flex-end}
-.ch15-stage .scrolly-fullstage .scrolly-step:first-child{min-height:calc(100dvh - var(--header-height))}
-/* the last row is read while the plate is still pinned: a full screen under it, or the
-   stage scrolls away before the card reaches the middle and 758 never shows its region */
-.ch15-stage .scrolly-fullstage .scrolly-step:last-child{min-height:calc(100dvh - var(--header-height))}
-.ch15-stage .scrolly-fullstage .stage-card{width:min(400px,86%)}
+/* ---------- the one statement (§3): the turn into the two festivals ---------- */
+.chapter-article .ch15-statement{max-width:760px;margin-inline:auto;text-align:center;font-family:var(--font-heading);
+  font-weight:700;font-size:var(--emph);line-height:1.5;color:var(--maroon-deep);
+  padding-block:22px;border-block:1px solid var(--gold-soft)}
+.chapter-article .ch15-statement .key{color:inherit;font-weight:900}
 
-.ch15-card{padding:clamp(18px,2vw,26px) clamp(20px,2.2vw,30px);background:var(--paper);border:1px solid var(--edge);border-radius:16px}
-.ch15-year{display:block;font-family:var(--font-heading);font-weight:900;font-size:var(--emph);line-height:1.1;color:var(--stamp);font-variant-numeric:tabular-nums;text-align:right}
-.chapter-article .ch15-event{margin:6px 0 0;font-family:var(--font-heading);font-weight:700;font-size:var(--sub);line-height:1.35;color:var(--maroon-deep);text-shadow:none}
-.ch15-link{display:inline-flex;align-items:center;gap:4px;margin-top:14px;padding-bottom:2px;
-  font-size:15px;color:var(--maroon);text-decoration:none;border-bottom:1px solid var(--gold-soft)}
-.ch15-link svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ch15-link:hover{color:var(--maroon-deep);border-bottom-color:var(--maroon)}
-.ch15-link:focus-visible{outline:2px solid var(--maroon);outline-offset:3px;border-radius:2px}
+/* ---------- the Eid greetings (§6) ---------- */
+.ch15-bless{max-width:700px;margin-inline:auto;text-align:center;padding-block:22px;border-block:1px solid var(--gold-soft)}
+.ch15-bless figcaption{font-size:var(--read);color:var(--muted)}
+.ch15-bless-row{display:grid;gap:4px;margin-top:22px}
+.ch15-bless-ar{font-family:"Segoe UI",Tahoma,sans-serif;font-size:clamp(28px,3vw,38px);line-height:1.5;color:var(--maroon-deep);font-weight:600}
+.ch15-bless-he{font-size:var(--read);color:var(--ink)}
 
-/* ---------- the plate ---------- */
-.ch15-map{position:absolute;inset:0;background:var(--panel);overflow:hidden}
-/* placed by TimelineMap's frame (left/top/width/height inline), not object-fit, so the
-   picture, the wash and the pins are positioned by the same numbers */
-.ch15-map > img,.ch15-wash{position:absolute;max-width:none;display:block}
-/* the camera: plate, wash, pins and labels are placed by the same numbers, so they move on
-   the same curve and nothing slides off its place mid-flight */
-.ch15-map > img,.ch15-wash,.ch15-region,.ch15-pin{
-  transition-property:left,top,width,height,opacity;transition-duration:1.1s,1.1s,1.1s,1.1s,.5s;
-  transition-timing-function:cubic-bezier(.45,0,.2,1);
-}
-.ch15-wash{overflow:visible;pointer-events:none}
-.ch15-wash polygon{
-  fill:color-mix(in srgb,var(--maroon) 20%,transparent);
-  stroke:var(--maroon);stroke-width:2;stroke-dasharray:7 6;stroke-linejoin:round;vector-effect:non-scaling-stroke;
-  opacity:0;transition:opacity .6s ease;
-}
-.ch15-wash polygon.is-on{opacity:1}
-/* parchment on the card edge (the west), fading off toward the country */
-.ch15-veil{
-  position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(to right,
-    color-mix(in srgb,var(--paper) 94%,transparent) 0%,
-    color-mix(in srgb,var(--paper) 78%,transparent) 22%,
-    color-mix(in srgb,var(--paper) 30%,transparent) 40%,
-    color-mix(in srgb,var(--paper) 8%,transparent) 62%,
-    transparent 100%);
-}
-/* a phone: the plate sits on the stage's foot and dissolves upward; the cards cross the
-   middle, so the veil is an even wash and not a wall */
-.ch15-map.is-narrow > img{
-  -webkit-mask-image:linear-gradient(to top,transparent 0,black 14%);
-  mask-image:linear-gradient(to top,transparent 0,black 14%);
-}
-.ch15-map.is-narrow .ch15-veil{background:color-mix(in srgb,var(--paper) 36%,transparent)}
+/* ---------- the fasts: two cross-references, set as quiet lines ---------- */
+.chapter-article .ch15-ref{color:var(--muted)}
 
-/* the region cell's own words, on the wash it labels (rule 58) */
-.ch15-region{
-  position:absolute;translate:-50% -50%;white-space:nowrap;pointer-events:none;
-  font-family:var(--font-heading);font-weight:700;font-size:clamp(16px,1.5vw,21px);color:var(--maroon-deep);
-  background:color-mix(in srgb,var(--paper) 88%,transparent);border:1px solid var(--gold-soft);
-  padding:3px 14px;border-radius:999px;opacity:0;
-}
-.ch15-region.is-on{opacity:1}
+/* ---------- the Shi'i occasions on one axis: a node at each name, its date line, its prose ----------
+   The line runs down the reading edge (right). The axis is the year's order, not a map, so it
+   stays in the article's direction. */
+.chapter-article > section > .ch15-axis{margin-top:var(--flow-block)}
+.ch15-axis{list-style:none;margin:0;padding:0;--node:18px;--rail:calc(var(--node) / 2)}
+.ch15-occ{position:relative;padding-inline-start:calc(var(--node) + 26px);
+  scroll-margin-top:calc(var(--header-height) + 26px)}
+.ch15-occ:not(:last-child){padding-bottom:var(--flow-part)}
+/* the node: gold ring on paper, level with the name's first line */
+.ch15-occ::before{content:"";position:absolute;inset-inline-start:0;top:.42em;width:var(--node);height:var(--node);
+  box-sizing:border-box;border-radius:50%;border:3px solid var(--gold);background:var(--paper);z-index:1;
+  font-size:var(--h3,22px)}
+/* the rail: from this node down to the next one */
+.ch15-occ:not(:last-child)::after{content:"";position:absolute;inset-inline-start:calc(var(--rail) - 1px);width:2px;
+  top:calc(.42em + var(--node));bottom:calc(-.42em);background:var(--gold-soft);font-size:var(--h3,22px)}
+.ch15-occ > .scrolly-env{margin:0}
+.ch15-occ > .ch15-when{margin-top:12px}
+.ch15-occ > .ch15-when + p{margin-top:calc(var(--flow-tight) * 2)}
+.ch15-occ > p + p{margin-top:var(--flow)}
+/* the calendar's „למקטע" lands here: the name lights and the node fills while it is the target */
+.ch15-occ:target > .scrolly-env{background:color-mix(in srgb,var(--gold-soft) 30%,transparent);border-radius:6px}
+.ch15-occ:target::before{background:var(--gold)}
+@media (max-width:700px){.ch15-occ{padding-inline-start:calc(var(--node) + 16px)}}
 
-/* the place the event names — chapter 5's pin, but anchored on the DOT (chapter 5 centres
-   dot and label together, which moves the dot off its place). The label always opens WEST:
-   west of every pin is sea or the Syrian desert, east of them are the region labels. */
-.ch15-pin{position:absolute;translate:calc(-100% + 6.5px) -50%;display:flex;flex-direction:row-reverse;align-items:center;gap:8px;pointer-events:none;opacity:0}
-.ch15-pin.is-on{opacity:1}
-.ch15-pin.is-east{translate:-6.5px -50%;flex-direction:row}
-.ch15-pin-dot{
-  width:13px;height:13px;border-radius:50%;flex:none;background:var(--maroon);
-  box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 50%,transparent),0 2px 6px rgba(60,35,18,.45);
+/* ---------- the pictures: chapter 6's `.bleed-aside`, tuned for a short passage (the old chapter 14's) ---------- */
+@media (min-width:900px){
+  .ch15-aside .bleed-aside-art{min-height:clamp(320px,40vh,440px)}
+  .ch15-aside .bleed-aside-body > * + *{margin-top:var(--flow)}
 }
-.ch15-pin-label{
-  white-space:nowrap;font-family:var(--font-heading);font-size:15px;color:var(--cream);
-  background:var(--maroon-deep);padding:3px 10px;border-radius:6px;box-shadow:0 2px 8px rgba(28,10,2,.3);
-}
+/* ⚠ the shared sheet sets `.bleed-aside-art{position:static}` under reduced motion — the image
+   then climbs to the section and lies over the words (chapter 3's DECISIONS). Undone here. */
+@media (prefers-reduced-motion:reduce) and (min-width:900px){.ch15-aside .bleed-aside-art{position:relative}}
 
-/* ---------- the ruler: 570 → 874, to scale ---------- */
-/* on a parchment pill, because a tick on the painted plate would vanish (rule 68) */
-.ch15-ruler{
-  position:absolute;right:clamp(16px,2.6vw,40px);top:10%;bottom:8%;width:52px;
-  background:color-mix(in srgb,var(--paper) 86%,transparent);border:1px solid var(--edge);border-radius:999px;
-}
-.ch15-ruler-track{position:absolute;inset:34px 0}
-.ch15-ruler-track::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;translate:-50% 0;background:var(--gold-soft)}
-.ch15-ruler-end{position:absolute;left:50%;translate:-50% 0;font-size:12px;line-height:1;color:var(--muted);font-variant-numeric:tabular-nums}
-.ch15-ruler-end.is-from{top:11px}
-.ch15-ruler-end.is-to{bottom:11px}
-.ch15-tick{
-  position:absolute;top:var(--at);left:calc(50% + var(--lane) * 11px);width:9px;height:9px;translate:-50% -50%;border-radius:50%;
-  background:var(--paper);border:2px solid var(--maroon);box-sizing:border-box;
-  transition:background-color .3s ease,width .3s ease,height .3s ease;
-}
-.ch15-tick.is-past{background:var(--maroon)}
-.ch15-tick.is-now{width:15px;height:15px;background:var(--stamp);border-color:var(--stamp);
-  box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 55%,transparent);z-index:1}
-/* „656-874" — the one span in the table: a bar from its first year to its last */
-.ch15-tick.is-span{width:6px;height:var(--len);translate:-50% 0;border-radius:999px;border:0;background:color-mix(in srgb,var(--maroon) 32%,transparent)}
-.ch15-tick.is-span.is-past{background:var(--maroon)}
-.ch15-tick.is-span.is-now{width:8px;background:var(--stamp);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 55%,transparent)}
-
-/* a phone: standing on the east edge the ruler covered Iraq, so it lies along the stage's
-   foot — time runs right to left, the way the page reads (the plate above stays LTR) */
-@media (max-width:640px){
-  .ch15-ruler{top:auto;bottom:12px;left:12px;right:12px;width:auto;height:44px}
-  .ch15-ruler-track{inset:0 40px}
-  .ch15-ruler-track::before{left:0;right:0;top:50%;bottom:auto;width:auto;height:2px;translate:0 -50%}
-  .ch15-ruler-end{top:50%;bottom:auto;left:auto;translate:0 -50%}
-  .ch15-ruler-end.is-from{top:50%;right:9px}
-  .ch15-ruler-end.is-to{bottom:auto;left:9px}
-  .ch15-tick{top:calc(50% + var(--lane) * 10px);left:auto;right:var(--at);translate:50% -50%}
-  .ch15-tick.is-span{width:var(--len);height:6px;translate:0 -50%}
-  .ch15-tick.is-span.is-now{width:var(--len);height:8px}
-  .ch15-region{font-size:15px;padding:2px 10px}
+/* ---------- 01 · the calendar: chapter 7's wheel, the occasions on two tracks ---------- */
+.ch15-cal{width:min(980px,100%);margin-inline:auto}
+.chapter-article > section > .ch15-cal{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center}
+.ch15-cal-plate{position:relative;aspect-ratio:1;width:100%;max-width:540px;justify-self:center;container-type:inline-size}
+.ch15-cal-plate img{position:absolute;inset:0;width:100%;height:100%;border-radius:14px;box-shadow:var(--shadow)}
+.ch15-cal-tracks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ch15-cal-tracks circle{fill:none;stroke-width:.35}
+.ch15-cal-tracks .is-all{stroke:var(--maroon);stroke-dasharray:1 1.2;opacity:.55}
+.ch15-cal-tracks .is-shia{stroke:var(--ink);stroke-dasharray:1 1.2;opacity:.45}
+/* the twelve stations of the year: the month's number on a paper disc */
+.ch15-cal-m{position:absolute;transform:translate(-50%,-50%);width:7.4%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  background:var(--panel);border:1.5px solid var(--gold);font-family:var(--font-heading);font-weight:700;
+  font-size:clamp(11px,3.4cqi,17px);color:var(--stamp);font-variant-numeric:tabular-nums}
+.ch15-cal-dot{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;transform:translate(-50%,-50%);width:5.2%;aspect-ratio:1;border-radius:50%;
+  border:2px solid var(--panel);box-shadow:0 1px 3px rgba(60,35,18,.25);transition:transform .2s,box-shadow .2s}
+.ch15-cal-dot.is-all{background:var(--maroon)}
+.ch15-cal-dot.is-shia{background:var(--ink)}
+.ch15-cal-dot:hover{transform:translate(-50%,-50%) scale(1.2)}
+.ch15-cal-dot.is-on{transform:translate(-50%,-50%) scale(1.35);box-shadow:0 0 0 2px var(--panel),0 0 0 4.5px var(--gold)}
+.ch15-cal-hub{position:absolute;left:50%;top:50%;width:27%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  background:var(--panel);box-shadow:0 0 0 1.5px var(--gold),var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;padding:6%;text-align:center}
+.ch15-cal-hub b{font-family:var(--font-heading);font-weight:900;font-size:clamp(13px,3.5cqi,20px);line-height:1.12;color:var(--maroon)}
+.ch15-cal-hub span{font-size:clamp(11px,2.6cqi,14px);line-height:1.25;color:var(--gold-text)}
+/* the list: every occasion in the year's order, the accessible twin of the wheel */
+.ch15-cal-list{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.ch15-cal-list li{display:flex;align-items:center;gap:8px;border-radius:8px}
+.ch15-cal-list li.is-on{background:color-mix(in srgb,var(--gold-soft) 26%,transparent)}
+.ch15-cal-list button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;
+  padding:7px 12px;border-radius:8px;line-height:1.4}
+.ch15-cal-list button:hover{background:color-mix(in srgb,var(--stamp) 8%,transparent)}
+.ch15-cal-list button:focus-visible{outline:2px solid var(--maroon);outline-offset:1px}
+.ch15-cal-list i{flex:none;align-self:center;width:11px;height:11px;border-radius:50%}
+.ch15-cal-list .is-all i,.ch15-cal-legend .is-all i{background:var(--maroon)}
+.ch15-cal-list .is-shia i,.ch15-cal-legend .is-shia i{background:var(--ink)}
+.ch15-cal-list b{font-family:var(--font-heading);font-weight:700;font-size:18px;color:var(--maroon-deep)}
+.ch15-cal-list span{font-size:15px;color:var(--muted)}
+.chapter-article .ch15-cal-go{flex:none;margin-inline-end:10px;font-size:15px;font-weight:700;color:var(--maroon);text-decoration:underline;
+  text-decoration-color:rgba(138,39,51,.35);text-underline-offset:4px}
+.chapter-article .ch15-cal-go::after{content:" ←"}
+.chapter-article .ch15-cal-go:focus-visible{outline:2px solid var(--maroon);outline-offset:3px;border-radius:4px}
+.chapter-article .ch15-cal-legend{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:16px;font-size:15px;color:var(--muted)}
+.ch15-cal-legend span{display:inline-flex;align-items:center;gap:8px}
+.ch15-cal-legend i{width:11px;height:11px;border-radius:50%}
+@media (max-width:1180px){
+  .chapter-article > section > .ch15-cal{grid-template-columns:1fr}
+  .ch15-cal-plate{max-width:500px}
 }
 
-@media (prefers-reduced-motion:reduce){
-  .ch15-map > img,.ch15-wash,.ch15-wash polygon,.ch15-region,.ch15-pin,.ch15-tick{transition:none}
+/* ---------- 03 · the two festivals by length: one cell a day ---------- */
+.ch15-days{--cell:clamp(48px,7vw,84px);max-width:760px;margin-inline:auto;padding:24px 8px;border-block:1px solid var(--gold-soft)}
+.ch15-days-title{font-family:var(--font-heading);font-weight:700;font-size:var(--sub);color:var(--maroon);text-align:center;margin-bottom:18px}
+.ch15-days-row{display:grid;grid-template-columns:clamp(96px,13vw,150px) calc(var(--cell) * 4 + 18px) auto;align-items:center;gap:6px clamp(14px,2vw,24px);
+  justify-content:center;padding-block:10px}
+.ch15-days-name{font-family:var(--font-heading);font-weight:700;font-size:clamp(18px,1.6vw,21px);color:var(--maroon-deep)}
+.ch15-days-cells{list-style:none;margin:0;padding:0;display:flex;gap:6px}
+.ch15-days-cells li{width:var(--cell);height:34px;border-radius:6px;background:var(--maroon);transform-origin:right center;
+  transition:transform .45s cubic-bezier(.2,.8,.2,1) calc(var(--i) * .14s),opacity .45s calc(var(--i) * .14s)}
+.ch15-days-cells li.is-rest{background:var(--gold)}
+.js-reveal .ch15-days:not(.is-inview) .ch15-days-cells li{transform:scaleX(.2);opacity:0}
+.ch15-days-count{font-family:var(--font-heading);font-weight:700;font-size:clamp(17px,1.4vw,20px);color:var(--stamp);white-space:nowrap}
+/* under the four days: the last three bracketed as ימי התשריק */
+.ch15-days-notes{grid-column:2;display:grid;grid-template-columns:var(--cell) 1fr;gap:6px;font-size:15px;line-height:1.35}
+.ch15-days-notes .is-rest{grid-column:2}
+.ch15-days-notes .is-rest{border-top:2px solid var(--gold);padding-top:6px;text-align:center;font-weight:700;color:var(--gold-text)}
+@media (max-width:700px){
+  .ch15-days{--cell:clamp(38px,13vw,56px)}
+  .ch15-days-row{grid-template-columns:auto auto;justify-content:space-between}
+  .ch15-days-cells,.ch15-days-notes{grid-column:1 / -1;grid-row:2}
+  .ch15-days-notes{grid-row:3;width:calc(var(--cell) * 4 + 18px)}
 }
+@media (prefers-reduced-motion:reduce){ .ch15-days-cells li,.ch15-cal-dot{transition:none} }
 
-/* ===== UX pass 11.11.2026 — floors =====
-   1 · the ruler's two end years were 12px; 14 is the floor for text in a device;
-   2 · the 23 „פרק N · …" links on the cards were 29px high — an invisible hit area takes them
-       to 45 without moving the underline off the words. */
-.ch15-ruler-end{font-size:14px}
-.ch15-link{position:relative}
-.ch15-link::before{content:"";position:absolute;inset:-8px -6px}
+
+/* ===== LINE LENGTH (11.11.2026 — the user: „תקצר את השורות") =====
+   Overrides rule 48 („prose on the full column"): at 1440 a paragraph ran the whole 1025px
+   column, 105–128 characters a line. Running prose now stops at chapter 6's own reading
+   measure, min(760px,100%), on the reading edge (right) — ~85 characters, the line chapter 6's
+   `.rm-dayline` sets. Zero specificity, so every device or centred line that names its own
+   width keeps it; mechanisms, maps, scenes, pictures and bleeds stay wide. */
+:where(.chapter-article > section) > p{max-width:var(--prose-measure,80%)}
+/* the axis rows: the node and rail stay on the column's edge, the words stop at the measure */
+:where(.ch15-occ) > p{max-width:var(--prose-measure,80%)}
+
+/* ===== UX pass 11.11.2026 — tap targets and the two tracks in words =====
+   1 · the wheel's dots were 17px at 390 and 26px at 1440: an invisible 44px hit area around
+       each (::before), the drawn dot unchanged;
+   2 · list rows 39px → 44, and „למקטע" (59×26) a 44px-high target;
+   3 · a Shi'i row differed from the others only by its dot's colour — it now says so („שיעי"). */
+.ch15-cal-dot::before{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;translate:-50% -50%;border-radius:50%}
+.ch15-cal-list button{min-height:44px;align-items:center}
+.chapter-article .ch15-cal-go{display:inline-flex;align-items:center;min-height:44px;padding-inline:10px;margin-inline-end:0}
+.ch15-cal-tag{font-style:normal;font-size:14px;font-weight:700;line-height:1.3;color:var(--ink);
+  padding:1px 9px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ink) 45%,transparent)}

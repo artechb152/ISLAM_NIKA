@@ -1,12 +1,12 @@
 'use client'
 
-/* Chapter 14's closing practice — the shared engine (components/practice/PracticeEngine.tsx),
-   told which chapter it is. Until 11.11.2026 this file was a full copy of the engine.
+/* Chapter 14's closing practice (11.11.2026) — the shared engine (components/practice/PracticeEngine.tsx),
+   told which chapter it is.
 
    `islam:chapter:14 = 'done'` is written here (through markChapterComplete) and nowhere else.
    Every board survives a reload: `ch14:practice:v1` = {done, missed, work}
    (lib/chapter14/practice-progress.ts). The questions live in practice.json with the §§ each one
-   rests on. */
+   rests on; the gate is concept/chapter14/verify-practice.mjs. */
 
 import PracticeEngine, { type PracticeQuestion } from '@/components/practice/PracticeEngine'
 import raw from '@/lib/chapter14/practice.json'

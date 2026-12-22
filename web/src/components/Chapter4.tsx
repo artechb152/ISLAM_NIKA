@@ -42,7 +42,6 @@ import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import BadrFilm from '@/components/chapter4/BadrFilm'
 import Groups from '@/components/chapter4/Groups'
-import Pact from '@/components/chapter4/Pact'
 import TribesStage from '@/components/chapter4/TribesStage'
 import ChapterSearch from '@/components/chapter6/ChapterSearch'
 import { CH4, frag, list, text } from '@/lib/chapter4/content'
@@ -1088,23 +1087,11 @@ export default function Chapter4() {
                 <Block>
                   <T r="§4.a" className="ch4-body" reveal em={['חוזה האומה']} />
                 </Block>
-                {/* THE TURN, FULL BLEED. §4.b is a before and an after inside
-                    one sentence, and as one paragraph it reads as neither. The
-                    two drawings are one view: the same camera, the same wall,
-                    the same gate and the same tree, so the only thing that can
-                    be seen is what changed. A press anywhere turns it. Both captions are that sentence's own words,
-                    proved by `pick`; the sentence itself is printed under the
-                    band in full, so nothing is replaced by its own summary. */}
-                <Pact
-                  stillBefore="pact-before"
-                  stillAfter="pact-after"
-                  labelBefore="לפני קבלת החוזה"
-                  labelAfter="אחרי קבלת החוזה"
-                  textBefore={pick('§4.b', 'אי הצלחה, דשדוש וחוסר יכולת')}
-                  textAfter={pick('§4.b', 'דת, מוסר, ערכים וצבא')}
-                  altBefore="ית'רב לפני החוזה · שחזור מצויר"
-                  altAfter="אותו מבט אחרי החוזה · שחזור מצויר"
-                />
+                {/* THE PACT DEVICE (before/after drawings, „לפני/אחרי קבלת החוזה")
+                    came off in the lecturer's round of 22.12.2026 („במ"): „למחוק את
+                    ‚לפני קבלת החוזה' ו‚אחר קבלת החוזה' ואת התמונה". §4.b was
+                    always printed in full under it, so nothing of the source left.
+                    `components/chapter4/Pact.tsx` and its CSS stay, unused. */}
                 <Block>
                   <T r="§4.b" className="ch4-body" reveal em={['ראש ישות מדינית בעלת דת, מוסר, ערכים וצבא']} />
                 </Block>
@@ -1593,6 +1580,8 @@ export default function Chapter4() {
                 <Block>
                   <T r="§56.a" className="ch4-body" reveal />
                   <VideoEmbed link={linkOf('today', 'polka')} />
+                  {/* 22.12.2026 („במ"): „לאחר הסרטון של פולקה, להוסיף את המשפט הבא" */}
+                  <T r="§62.a" className="ch4-body" reveal em={['עלינו לצאת מנקודת הנחה']} />
                   <T r="§57.a" className="ch4-body" reveal em={['"דת מוחמד"']} />
                 </Block>
               </Section>

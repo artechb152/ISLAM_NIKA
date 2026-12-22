@@ -16,7 +16,7 @@ import '@/styles/site-notebook.css'
 import SiteChrome from '@/components/SiteChrome'
 
 export const metadata: Metadata = {
-  title: 'פרק ארבעה עשר · מוטיבים אסלאמיים מתוך המודיעין הגלוי',
+  title: 'פרק ארבעה עשר · ציר הזמן בראשית האסלאם',
 }
 
 export const viewport: Viewport = {

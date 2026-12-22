@@ -2,9 +2,9 @@
 
    It is the same algorithm every chapter's `lib/chapterN/practice-progress.ts` runs, key for
    key: `{done, missed, work}` under one localStorage key, the reading progress (`chN:v1`)
-   never touched, a store that cannot be recognised dropped rather than thrown. Chapters 1–14
+   never touched, a store that cannot be recognised dropped rather than thrown. Chapters 1–15
    keep their own files (nothing about what they store changes); a new chapter can call
-   `practiceStore('ch15:practice:v1')` instead of copying a file. */
+   `practiceStore('chN:practice:v1')` instead of copying a file. */
 
 export interface PracticeStore {
   /** questions answered correctly */

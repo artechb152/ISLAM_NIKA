@@ -607,7 +607,9 @@ export default function Chapter6() {
                 <h1 id="chapter-title" className="ch6-hero-title">חמש מצוות היסוד</h1>
               </div>
             </div>
-            <p className="film-caption">עֻמַר בן אלח'טאב (הח'ליף השני)</p>
+            {/* „עֻמַר בן אלח'טאב (הח'ליף השני)" stood here as the film's title.
+                The lecturer's round of 22.12.2026 („במ"): „למחוק את עמר בן אלח'טאב
+                מהכותרת לגמרי". The attribution in the story text itself stays. */}
             <div className="film-wrap" ref={filmWrapRef}>
               <StoryFilm />
             </div>

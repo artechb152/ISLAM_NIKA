@@ -16,7 +16,7 @@ import '@/styles/site-notebook.css'
 import SiteChrome from '@/components/SiteChrome'
 
 export const metadata: Metadata = {
-  title: 'פרק חמישה עשר · ציר הזמן בראשית האסלאם',
+  title: 'פרק 15 · ימי ציון ואזכור',
 }
 
 export const viewport: Viewport = {

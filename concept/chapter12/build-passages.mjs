@@ -6,9 +6,12 @@
    Arabic is not declared: the page isolates every Arabic run by itself (<bdi lang="ar">).
    Run: node concept/chapter12/build-passages.mjs */
 import { readFile, writeFile } from 'node:fs/promises'
+import { applyLecturerFixes, lecturerNote } from './lecturer-fixes.mjs'
 
 const here = new URL('.', import.meta.url)
-const src = await readFile(new URL('SOURCE-TEXT.md', here), 'utf8')
+/* סבב התיקונים של המרצה (מסמך „במ") מוחל על המקור לפני הכול — ראו lecturer-fixes.mjs */
+const src = applyLecturerFixes(await readFile(new URL('SOURCE-TEXT.md', here), 'utf8'))
+console.log(lecturerNote())
 const body = src.slice(src.indexOf('## פרק שנים-עשר'), src.indexOf('## הערות עריכה'))
 const secs = {}
 for (const m of body.matchAll(/^### (§\d+)\n([\s\S]*?)(?=\n### |\n## |\n---|$)/gm)) secs[m[1]] = m[2].trim()
@@ -17,7 +20,7 @@ const CUT = {
   '§0': [['meaning', `המילה ג'האד`], ['root', 'שורש המילה'], ['quran', 'בקוראן כתוב'], ['v1', 'למשל, שבר'], ['v2', 'ועוד, שבר']],
   '§1': [['a', 'מנגד, ישנם'], ['verse', 'כך: لَا']],
   '§2': [['a', 'במסורת המוסלמית'], ['sufi', 'המסדרים הצופיים'], ['weak', 'כאמור, רבים']],
-  '§3': [['a', 'עם התפתחות'], ['verse', 'כך: "']],
+  '§3': [['a', 'עם התפתחות'], ['verse', 'כך: "'], ['dar', 'במסורת ההלכתית']],
   '§4': [['a', `סוגי הג'האד`], ['hamas', 'בארגון הטרור חמאס'], ['defence', 'מתוך האמנה'], ['pij', `לארגון הג'האד`], ['qaeda', 'לעומתם, ארגון']],
   '§5': [['a', 'כמו כן']],
   '§6': [['a', 'ארגוני הטרור מצאו'], ['ramadan', 'ולכן, מידי שנה'], ['rule', 'מצוות רשות']],
@@ -55,6 +58,7 @@ const EM = {
   '§2.a': [`ג'האד הנפש`],
   '§2.sufi': ['העבודה העצמית שלו'],
   '§3.a': [`אינו כלול במצוות היסוד של האסלאם`],
+  '§3.dar': ['חלוקה גאופוליטית'],
   '§4.a': ['שונה מארגון לארגון'],
   '§4.defence': ['מגננתי'],
   '§4.qaeda': ['מניעת השתלטות הכפירה בעולם'],
@@ -85,13 +89,14 @@ const EM = {
   '§23.charter': ['המסמך האידאולוגי החשוב ביותר'],
   '§25.a': ['דתי'],
   '§26.a': ['"חובה אישית"'],
-  '§27.a': ['"ככל שיארך הזמן."'],
+  '§27.a': ['"ככל שיארך הדבר"'],
   '§29.a': ['מוטיבים אנטישמיים מובהקים'],
 }
 const TR = {
   '§0.quran': ['קתאל'],
   '§1.a': [`ע'זואת`],
   '§2.weak': [`צ'עיף`],
+  '§3.dar': ['דאר אל־אסלאם', 'דאר אל־חרב'],
   '§4.defence': [`ג'האד אלדפע`],
   '§7.a': ['פרד כפאיה', 'פרד עין'],
   '§8.bannaAns': ['השריעה'],

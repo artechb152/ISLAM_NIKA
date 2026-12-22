@@ -69,8 +69,6 @@ interface Sub {
 interface LayoutSection {
   id: string
   title: string
-  /** the heading over the row of trait cards — the source's own running head */
-  cardsTitle?: string
   subs?: Sub[]
 }
 const LAYOUT = layoutData as unknown as { sections: LayoutSection[] }
@@ -328,7 +326,8 @@ function Pair({ refs, centred = false }: { refs: [string, string]; centred?: boo
       {refs.map((r) => (
         <div key={r}>
           <dt>{nameOf(r)}</dt>
-          <dd>{text(r)}</dd>
+          {/* a name the source gives with no gloss (עדנאן, 22.12) stands alone */}
+          {frag(r).text && <dd>{text(r)}</dd>}
         </div>
       ))}
     </dl>
@@ -495,172 +494,12 @@ function Saying({ r }: { r: string }) {
   )
 }
 
-/** The chapter's turn — chapter 6's `.pillars-statement`. A centred declaration
-    at display scale, the one place outside a heading that earns it.
-
-    `sub` is optional: the declaration stood at the head of section 07 with a
-    second line under it, and that second line is ordinary prose — it now runs
-    with the paragraph it belongs to, leaving the turn to stand alone. */
-function Statement({ main, sub: subRef }: { main: string; sub?: string }) {
-  return (
-    <div className="ch2-statement" data-reveal>
-      <b>{text(main)}</b>
-      {subRef && <span>{text(subRef)}</span>}
-    </div>
-  )
-}
-
-/* ---------------- the peninsula chart ----------------
-   The chapter's one informational graphic: it shows what the sentences cannot —
-   where the two empires sat relative to the tribes, and which way the trade ran.
-   The legend does not dim layers for effect; it brings the sentence that layer
-   is about. */
-
-/* The legend switches what the MAP draws. It used to switch which SENTENCE was
-   printed, and that was a mistake with two heads:
-
-     · Mecca was a "layer" whose sentence was §5.a — the one that introduces the
-       tribes at all — so the section opened on "חלקם היו בקשרים עם האימפריה",
-       and "חלקם" pointed at tribes never mentioned.
-     · Worse, only the ACTIVE layer's sentence was rendered, so §6.a — the only
-       fragment in the chapter naming the bedouins, glossing בּאדִיה and naming
-       the incense and silk roads — was never in the DOM at all. Not hidden:
-       absent. The chapter's own search could not find it.
-
-   Now §5.b and §6.a are prose on the page where they belong, Mecca is a fixed
-   landmark rather than a layer, and the legend does one honest job: it shows a
-   thing on the map. */
-type Layer = 'empires' | 'routes'
-const LAYER_LABEL: Record<Layer, string> = {
-  empires: 'שתי האימפריות',
-  routes: 'נתיבי המסחר',
-}
-
-/* THE MAP'S FIVE NAMES ARE THE SOURCE'S, AND THIS PROVES IT.
-   They were typed into the SVG as literals — ביזנטית, סאסאנית, דרך המשי,
-   דרך הבשמים, מכה — which made them the only chapter text on the page that
-   this component wrote itself, and left the map free to drift silently away
-   from §5.b, §6.a and §1.a if a word there were ever changed.
-
-   Each name is now LOOKED UP in the fragment it comes from, at a word boundary,
-   and a name that is no longer in its sentence throws at build time instead of
-   printing a stale label over a map. The same mechanism the desert stage uses
-   to cut §10.b into its three clauses — see DANGER_PARTS there. */
-const EDGE = /[\s,.;:—"'„”()–-]/
-/* Hebrew hangs its article and its prepositions on the FRONT of the word:
-   §5.b says „האימפריה הביזנטית", and the name the map carries is ביזנטית. One
-   such letter between a separator and the word is still a word boundary — it is
-   a clitic, not part of the name. Without this the lookup threw on the two
-   empires, which is the mechanism working: it refused to print a label it could
-   not find in the sentence it claims to come from. */
-const CLITIC = /[ הובלמכש]/
-const mapLabel = (ref: string, word: string): string => {
-  const s = text(ref)
-  const at = s.indexOf(word)
-  const end = at + word.length
-  const opensAt = (n: number) => n === 0 || EDGE.test(s[n - 1])
-  const opens = opensAt(at) || (CLITIC.test(s[at - 1]) && opensAt(at - 1))
-  const closes = end === s.length || EDGE.test(s[end])
-  if (at < 0 || !opens || !closes) {
-    throw new Error(`chapter 2: the map label „${word}" must appear in ${ref} at a word boundary — ${s}`)
-  }
-  return s.slice(at, end)
-}
-
-function PeninsulaChart() {
-  const [layer, setLayer] = useState<Layer>('empires')
-  return (
-    <div className="ch2-chart" data-reveal>
-      {/* the stage says "לחצו כדי להמשיך" and the map said nothing — two pills
-          above a picture do not announce that the picture answers to them.
-          Chapter 6 puts a line before an interaction (`.explore-block`); so does
-          this. UI copy, not chapter text. */}
-      <p className="ch2-chart-hint" aria-hidden="true">בחרו שכבה כדי לראות אותה על המפה</p>
-      <div className="ch2-chart-legend" role="group" aria-label="שכבות המפה">
-        {(Object.keys(LAYER_LABEL) as Layer[]).map((k) => (
-          <button
-            key={k}
-            type="button"
-            className="ch2-layer-btn"
-            aria-pressed={layer === k}
-            onClick={() => setLayer(k)}
-          >
-            <i aria-hidden="true" />
-            {LAYER_LABEL[k]}
-          </button>
-        ))}
-      </div>
-
-      <figure className="ch2-chart-figure">
-        {/* The map is a painted plate; the layers are SVG on top of it, so every
-            label stays REAL TEXT — searchable by the chapter's search, readable
-            by a screen reader, and in the chapter's own face. The first two
-            drafts drew the peninsula as an SVG blob, which looked like a
-            placeholder because it was one. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/assets/chapter2/peninsula-map.jpg" alt="מפת חצי האי ערב" loading="lazy" />
-        <svg viewBox="0 0 1200 900" role="img" aria-label="חצי האי ערב, שתי האימפריות מצפון ונתיבי המסחר">
-          <g className={`ch2-chart-layer${layer === 'empires' ? ' is-on' : ''}`} aria-hidden={layer !== 'empires' || undefined}>
-            {/* A NAME WRITTEN ALONG ITS OWN LINE, not beside it.
-                Set as free-floating words, these read as thrown onto the map:
-                a thick maroon arc and, somewhere near it, an adjective. Nothing
-                said the arc WAS the empire. Written along the curve the arc
-                becomes the empire's edge and the word its caption, which is how
-                every historical atlas names a sphere.
-                The paths run RIGHT to LEFT so the Hebrew advances the way it is
-                read; the stroke is symmetrical, so reversing `d` changes only
-                the direction the glyphs are laid down. */}
-            <path id="ch2-arc-byz" d="M40,205 C120,115 250,81 372,81" fill="none" stroke="#8a2733" strokeWidth="13" strokeLinecap="round" opacity=".85" />
-            <path id="ch2-arc-sas" d="M660,89 C790,113 900,183 986,287" fill="none" stroke="#8a2733" strokeWidth="13" strokeLinecap="round" opacity=".85" />
-            <text fontFamily="Kedem, serif" fontSize="34" fontWeight="700" fill="#8a2733" textAnchor="middle" dy="-17">
-              <textPath href="#ch2-arc-byz" startOffset="50%">{mapLabel('§5.b', 'ביזנטית')}</textPath>
-            </text>
-            <text fontFamily="Kedem, serif" fontSize="34" fontWeight="700" fill="#8a2733" textAnchor="middle" dy="-17">
-              <textPath href="#ch2-arc-sas" startOffset="50%">{mapLabel('§5.b', 'סאסאנית')}</textPath>
-            </text>
-          </g>
-          <g className={`ch2-chart-layer${layer === 'routes' ? ' is-on' : ''}`} aria-hidden={layer !== 'routes' || undefined}>
-            {/* the incense road, NORTH to south down the western side — drawn in
-                that direction, like the arcs above, so its name reads along it */}
-            <path
-              id="ch2-road-incense"
-              d="M520,806 C452,700 400,596 388,486 C376,376 358,236 340,104"
-              fill="none" stroke="#856016" strokeWidth="6" strokeDasharray="17 15" strokeLinecap="round"
-            />
-            {/* the silk road, reaching in from the east */}
-            <path id="ch2-road-silk" d="M560,92 C720,140 900,206 1040,268" fill="none" stroke="#856016" strokeWidth="6" strokeDasharray="17 15" strokeLinecap="round" />
-            {/* THE RULE FOR ALL FOUR LABELS: a name is attached to its line —
-                written ALONG it where the line is flat enough to carry reading
-                type, and set at the line's END where it is not. That is what an
-                atlas does, and it is what these labels were missing: set loose
-                on the paper they read as words dropped near a stroke.
-
-                The silk road runs 20° off horizontal, so its name follows it.
-                The incense road climbs the western mountains at 70°, and along
-                that the name came out vertical and upside-down — so it is set
-                horizontally at the southern end where the road begins, close
-                enough to the last dash to belong to it (23 units, measured). */}
-            <text fontFamily="Kedem, serif" fontSize="30" fontWeight="700" fill="#856016" textAnchor="middle" dy="-13">
-              <textPath href="#ch2-road-silk" startOffset="50%">{mapLabel('§6.a', 'דרך המשי')}</textPath>
-            </text>
-            <text x="770" y="826" fontFamily="Kedem, serif" fontSize="30" fontWeight="700" fill="#856016">{mapLabel('§6.a', 'דרך הבשמים')}</text>
-          </g>
-          {/* Mecca is always on: it is the fixed point the whole chapter turns
-              around, and hiding a city behind a toggle is not a layer, it is a
-              missing label. */}
-          <g>
-            <circle cx="378" cy="446" r="14" fill="#c79a3c" stroke="#571820" strokeWidth="4" />
-            {/* under the inherited direction:rtl, textAnchor="end" anchors the LEFT edge,
-                so the word runs rightward from x — at 352 it ran straight through
-                the dot it labels (measured: 77 units of overlap). */}
-            <text x="408" y="456" fontFamily="Kedem, serif" fontSize="36" fontWeight="700" fill="#571820" textAnchor="end">{mapLabel('§1.a', 'מכה')}</text>
-          </g>
-        </svg>
-      </figure>
-
-    </div>
-  )
-}
+/* The chapter's turn (`Statement`, chapter 6's `.pillars-statement`) and the peninsula
+   chart (`PeninsulaChart`, a painted map with two layers — the empires and the trade
+   roads) stood here. Both went with the lecturer's text of 22.12.2026: the turn's sentence,
+   „מתוך תרבות עובדי האלילים התפתחה דת האסלאם", is not in it, and neither are the
+   sentences every name on the map was cut from (§5.b, §6.a). Their CSS stays in
+   chapter2-article.css; the code is in git history (concept/chapter2/DECISIONS.md, 22.12). */
 
 /* ---------------- the chapter ---------------- */
 
@@ -991,32 +830,12 @@ export default function Chapter2() {
               {/* ============ 02 · the peninsula and its tribes ============ */}
               <Section id="peninsula">
                 <Head id="peninsula" />
-                {/* the map stands BESIDE its prose on a wide screen rather than
-                    under it: the paragraphs name the two empires and the trade
-                    roads that the map draws, so the reader should be able to
-                    look while reading — and the outer half of the page was
-                    otherwise empty down the whole opening. */}
-                <div className="ch2-withmap" data-reveal>
-                  <div className="ch2-body">
-                    {/* TWO PARAGRAPHS, NOT ONE PER SOURCE PASSAGE: who lived
-                        here (§5.a, with §4.a's gloss of „בדווים"), then what
-                        tied them outward — the trade roads (§6.a) and the two
-                        empires (§5.b). §5.b opens „חלקם", and after §6.a's
-                        „השבטים הנודדים" its antecedent is the sentence just
-                        before it rather than a paragraph away. */}
-                    <T r={['§5.a', '§4.a']} em={['רובם נודדים', 'בדווים']} />
-                    <T r={['§6.a', '§5.b']} em={['דרך הבשמים', 'דרך המשי']} />
-                  </div>
-                  <PeninsulaChart />
-                  {/* §7.a names two fathers and the pair below defines them —
-                      chapter 6's centred lead over a centred row, and the first
-                      place this chapter leaves the reading column. They stay
-                      here, in DOM order after the map, so that stacked the
-                      section still reads prose → map → lead → pair; the grid
-                      alone lifts them into the text column beside the map. */}
-                  <T r="§7.a" className="ch2-lead" reveal />
-                  <Pair refs={['§7.b', '§8.a']} centred />
-                </div>
+                {/* §7 alone since 22.12.2026: the lecturer's text drops the bedouins, the
+                    nomad tribes, the empires and the trade roads (§4–§6), and with them the
+                    layered map whose names were all cut from those sentences. What is left
+                    is chapter 6's centred lead over a centred pair — the two fathers. */}
+                <T r="§7.a" className="ch2-lead" reveal />
+                <Pair refs={['§7.b', '§7.c']} centred />
               </Section>
 
               {/* ============ 03 · the desert — the full-screen stage ============
@@ -1037,13 +856,13 @@ export default function Chapter2() {
               <Section id="culture">
                 <Head id="culture" />
                 <div className="ch2-body" data-reveal>
-                  <T r={['§13.a', '§14.a']} em={['אתגר לחוקי המדינה', 'קודם כול לחוקי השבט']} />
+                  <T r={['§13.a', '§14.a']} em={['אתגר לחוקי המדינה', 'קודם כל לחוקי השבט']} />
                   {/* §14.b is the word „לדוגמה:" and a colon — it introduces the
                       two lines under it. Fused into the paragraph above, the
                       example ran straight on from the claim, and §14.no ("לא
                       באמצעות מנגנונים מדינתיים כמו משטרה או בתי משפט") landed as
                       a sentence with no verb in it. It leads its own line now. */}
-                  <T r={['§14.b', '§14.yes', '§14.no']} em={['בורר שבטי']} />
+                  <T r={['§14.yes', '§14.no']} em={['בורר שבטי']} />
                 </div>
 
                 {/* THE FOUR TRAITS — one row of cards, each opening its own
@@ -1051,7 +870,7 @@ export default function Chapter2() {
                     everything the source says about each trait is behind it.
                     The heading over it is the source's own running head, and it
                     comes from layout.json: this file writes no words. */}
-                <h3 className="ch2-sub ch2-cards-title">{meta('culture').cardsTitle}</h3>
+                <h3 className="ch2-sub ch2-cards-title">{text('§43.a')}</h3>
                 <div className="ch2-cards">
                   <TraitCard id="asabiyya" />
                   <TraitCard id="muruwa" />
@@ -1085,7 +904,7 @@ export default function Chapter2() {
 
                   <TraitDialog id="muruwa">
                     <div className="ch2-body">
-                      <T r={['§17.a', '§17.list', '§18.a', '§18.list']} em={['נדיב']} />
+                      <T r={['§17.a', '§18.a']} em={['נדיב']} />
                       <T r="§19.a" em={['מעמדו וכבודו']} />
                       {/* כבוד (שרף) — מאפיין שלישי שהמרצה הוסיפה לצד
                           הגבריות, ולכן הוא יושב באותו מקטע ולא בחדש. */}
@@ -1099,7 +918,7 @@ export default function Chapter2() {
                     <div className="ch2-body">
                       {/* המשפט שמקדים את שני המנהגים הנדחים */}
                       <T r="§40.a" />
-                      <T r={['§20.a', '§21.a', '§22.a', '§22.list']} em={['אינן מסוגלות להילחם כמו גברים']} />
+                      <T r={['§20.a', '§21.a', '§22.a']} em={['אינן מסוגלות להילחם כמו גברים']} />
                     </div>
                   </TraitDialog>
 
@@ -1258,7 +1077,7 @@ export default function Chapter2() {
                     <figcaption>הכעבה — מבנה שחור גדול במרכז מכה.</figcaption>
                   </figure>
                   <div className="ch2-mecca-body ch2-body" data-reveal>
-                    <T r={['§30.a', '|§31.a']} em={['האבן השחורה']} />
+                    <T r={['§30.a', '§30.fairs', '|§31.a']} em={['האבן השחורה', 'ירידי מסחר']} />
                     <T r={['§32.a', '§33.a', '§33.list']} em={['קורייש']} />
                   </div>
                 </div>
@@ -1267,13 +1086,13 @@ export default function Chapter2() {
               {/* ============ 07 · the tribal legacy in Islam — kept and rejected ============ */}
               <Section id="legacy">
                 <Head id="legacy" />
-                {/* §34.b is ordinary prose and now reads as such, on the line
+                {/* §34 is ordinary prose and now reads as such, on the line
                     above the ledger it introduces. Set as the second line of the
                     declaration it was centred display type, which put a sentence
                     of plain explanation in the voice the chapter keeps for its
                     one turn. */}
                 <div className="ch2-body" data-reveal>
-                  <T r="§34.b" />
+                  <T r="§34.a" />
                 </div>
                 <div className="ch2-verdicts" data-reveal>
                   <p className="ch2-verdict-intro">{text('§35.a')}</p>
@@ -1313,15 +1132,9 @@ export default function Chapter2() {
                     <li className="ch2-verdict-row">{text('§36.b')}</li>
                   </ul>
                 </div>
-                {/* THE TURN CLOSES THE CHAPTER INSTEAD OF OPENING THE SECTION.
-                    „מתוך תרבות עובדי האלילים התפתחה דת האסלאם" is the sentence
-                    the whole chapter has been walking toward, and at the head of
-                    section 07 it announced the sorting before the reader had
-                    seen any of it. Last, after the ledger, it is what the ledger
-                    adds up to — and it stands where chapter 6 puts its own
-                    closing block, directly above the hand-off to the practice. */}
-                <Statement main="§34.a" />
-                {/* שני הסרטונים שהמרצה צירפה אחרי „היה קשה להציב גבולות" —
+                {/* „כאן שמים את הסרטונים" (מסמך המרצה, 22.12.2026): הסרטונים יושבים
+                    מיד אחרי §36 — „היה קשה להציב גבולות" — ולפני §42.
+                    שני הסרטונים שהמרצה צירפה אחרי „היה קשה להציב גבולות" —
                     הם ההדגמה לאותו משפט. קישורים ולא הטמעה: הפרק נבנה
                     כייצוא סטטי, ומסגרת של צד שלישי בתוך עמוד לימוד גוררת
                     איתה מעקב ותלות בשירות שאיננו שולטים בו. */}

@@ -186,6 +186,11 @@
 .ch7-wheel-hub b{font-family:var(--font-heading);font-weight:900;font-size:clamp(15px,4.2cqi,24px);line-height:1.1;color:var(--maroon)}
 .ch7-wheel-hub span{font-size:clamp(12px,3cqi,14px);line-height:1.25;color:var(--gold-text)}
 .ch7-wheel-hub .ch7-wheel-num{font-family:var(--font-heading);font-weight:700;color:var(--stamp)}
+/* the lecturer's round (22.12.2026) lengthened three meanings („…, או במובן של עלים צהובים",
+   „…, או במובן של קיפאון"). In a narrow wheel the 27% hub could not hold them and grew into an
+   oval; it widens instead (the medallions' inner edge sits at ~29% from the centre, so 34%
+   still clears them) and stays a circle. */
+@container (max-width:480px){ .ch7-wheel-hub{width:34%;padding:4px} }
 .ch7-months ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 .ch7-months li button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:block;line-height:1.5;
   padding:6px 12px;border-radius:14px;transition:background .2s ease}

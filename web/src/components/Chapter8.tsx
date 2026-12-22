@@ -51,13 +51,7 @@ interface LayoutSection {
   plate?: { src: string; alt: string }
   realms?: { src: string; alt: string; right: { name: Cut; term: Cut }; left: { name: Cut; term: Cut } }
   anatomy?: { checkedTitle: string; caption: string; parts: { id: string; name: Cut; body: Cut; checked: Cut }[] }
-  siraAxis?: { start: string; points: { name: Cut; book: Cut; fate?: Cut; art?: { src: string; alt: string } }[]; gaps: { years: number; label: Cut }[] }
   cardArt?: Record<string, { src: string; alt: string }>
-  map?: {
-    src: [number, number]; alt: string; hint: string
-    places: Record<string, { kind: 'area' | 'city'; x: number; y: number; label: Cut }>
-    who: { id: string; name: Cut; places: string[]; move?: [string, string]; says: Cut }[]
-  }
   shelf?: { names: Cut; x: number[]; pair: Cut; seam: number; shelfTop: number; numbers: Cut[] }
   /** the Arabic term — where chapter 6 puts it, beside the title */
   term: string
@@ -310,41 +304,6 @@ function Realms() {
   )
 }
 
-/** Ibn Ishaq and Ibn Hisham on a RELATIVE time axis: the two gaps the source gives — about
-    130 years from Muhammad's death to Ibn Ishaq, about 70 more to Ibn Hisham — at their true
-    proportion, and no year anywhere on it (the source gives none, and „762" would be my
-    arithmetic, not its claim — rule 25). A segment IS its duration (rule 60): no empty
-    track behind it, its number on it. Time runs with the reading, right to left. Ibn
-    Ishaq's book is set faint, beside the source's „לא שרד הרבה". */
-function SiraAxis() {
-  const ax = meta('sunna').siraAxis
-  if (!ax) throw new Error('chapter 8: sunna has no siraAxis')
-  return (
-    <figure className="ch8-axis" data-reveal>
-      {/* ONE FLAT ROW — node, segment, node, segment, node — so that only the segments
-          share the free width, at 130 : 70. Grouping each segment with its node made the
-          fixed node widths part of each share, and 130:70 rendered as 266:80. */}
-      <div className="ch8-axis-track">
-        <span className="ch8-axis-node is-start"><b>{ax.start}</b></span>
-        {ax.points.flatMap((pt, i) => [
-          <span className="ch8-axis-seg" key={`s${i}`} style={{ flexGrow: ax.gaps[i].years }}>
-            <em>{pick(ax.gaps[i].label)[0]}</em>
-          </span>,
-          <span className="ch8-axis-node" key={`n${i}`}>
-            {pt.art && (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img className={'ch8-axis-art' + (pt.fate ? ' is-lost' : '')} src={`/assets/chapter8/${pt.art.src}`} alt={pt.art.alt} loading="lazy" decoding="async" />
-            )}
-            <b>{pick(pt.name)[0]}</b>
-            <span className={'ch8-axis-book' + (pt.fate ? ' is-lost' : '')}>„{pick(pt.book)[0]}"</span>
-            {pt.fate && <span className="ch8-axis-fate">{pick(pt.fate)[0]}</span>}
-          </span>,
-        ])}
-      </div>
-    </figure>
-  )
-}
-
 /** The six books, as a painted shelf (section 05). Six bound volumes with plain spines —
     the painting carries no lettering (rule 40) — and each compiler's name set on its
     spine in DOM type, cut from §8.six in the source's order, right to left. The two on
@@ -407,78 +366,6 @@ function Shelf() {
         ))}
       </div>
       <p className="ch8-shelf-hint" aria-hidden="true">{open ? 'לחיצה נוספת מחזירה אותם למדף' : 'לחצו על שני הכרכים הקשורים'}</p>
-    </figure>
-  )
-}
-
-/** Where the sources were written — a clickable atlas (section 06). The plate carries no
-    lettering (rule 40); every name is DOM type cut from the source (rule 27), and only
-    places the source names are marked: the Arabian Peninsula and Iraq (Ibn Ishaq), Basra
-    (Ibn Hisham), Persia and Bukhara (the six books). A region the source names without a
-    city is set as a region label, never a dot — a dot would claim a town it did not name.
-    The one arrow is the one move the source states: Ibn Ishaq, born in the peninsula,
-    „עבר לעיראק". Click a name to light its places and read its sentence; the other
-    entries dim. CLICK, NOT SCROLL (the user, 11.10). `dir="ltr"` and `left` (rule 61). */
-function SourcesMap() {
-  const m = meta('sunna').map
-  if (!m) throw new Error('chapter 8: sunna has no map')
-  const [sel, setSel] = useState<string | null>(null)
-  const active = m.who.find((w) => w.id === sel)
-  const lit = new Set(active ? active.places : Object.keys(m.places))
-  const P = m.places
-  const arrow = active?.move ?? (sel ? undefined : m.who.find((w) => w.move)?.move)
-  return (
-    <figure className="ch8-map" data-reveal>
-      <div className="ch8-map-plate" dir="ltr" style={{ aspectRatio: `${m.src[0]} / ${m.src[1]}` }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/assets/chapter8/sources-map.jpg" alt={m.alt} loading="lazy" decoding="async" />
-        {arrow && (
-          <svg className="ch8-map-arrow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            <defs>
-              <marker id="ch8-arrowhead" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-                <path d="M0,0 L10,5 L0,10 z" />
-              </marker>
-            </defs>
-            <path
-              d={`M ${(P[arrow[0]].x * 100).toFixed(2)} ${(P[arrow[0]].y * 100 - 3).toFixed(2)} Q ${(((P[arrow[0]].x + P[arrow[1]].x) / 2) * 100 - 6).toFixed(2)} ${(((P[arrow[0]].y + P[arrow[1]].y) / 2) * 100).toFixed(2)} ${(P[arrow[1]].x * 100).toFixed(2)} ${(P[arrow[1]].y * 100 + 3).toFixed(2)}`}
-              markerEnd="url(#ch8-arrowhead)"
-            />
-          </svg>
-        )}
-        {Object.entries(P).map(([id, pl]) => (
-          <span
-            key={id}
-            className={'ch8-place is-' + pl.kind + (lit.has(id) ? ' is-lit' : '')}
-            data-place={id}
-            style={{ left: pctf(pl.x), top: pctf(pl.y) }}
-          >
-            {pl.kind === 'city' && <i className="ch8-place-dot" />}
-            <b dir="rtl">{pick(pl.label)[0]}</b>
-          </span>
-        ))}
-      </div>
-      <div className="ch8-map-legend" role="group" aria-label={m.hint}>
-        {m.who.map((w) => (
-          <button
-            type="button"
-            key={w.id}
-            className="ch8-map-who"
-            aria-pressed={sel === w.id}
-            onClick={() => setSel((cur) => (cur === w.id ? null : w.id))}
-          >
-            {pick(w.name)[0]}
-          </button>
-        ))}
-      </div>
-      {/* every sentence is in the DOM; the chosen one shows */}
-      <div className="ch8-map-says" aria-live="polite">
-        <p className={'ch8-map-hint' + (sel ? '' : ' is-on')}>{m.hint}</p>
-        {m.who.map((w) => (
-          <p key={w.id} className={'ch8-map-say' + (sel === w.id ? ' is-on' : '')}>
-            <b>{pick(w.name)[0]}</b> · {pick(w.says)[0]}
-          </p>
-        ))}
-      </div>
     </figure>
   )
 }
@@ -823,9 +710,6 @@ export default function Chapter8() {
                 <T s="sunna" n="lead" className="ch8-lead" />
                 <Env id="biography" sectionId="sunna" />
                 <T s="sunna" n="biography" />
-                <SiraAxis />
-                <Env id="where" sectionId="sunna" />
-                <SourcesMap />
                 {/* the source's last sentence names the two sources together — the
                     chapter's close, centred like chapter 5's verdict */}
                 <T s="sunna" n="close" className="ch8-verdict" />

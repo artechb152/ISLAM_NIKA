@@ -138,45 +138,6 @@
   .ch8-anatomy-row{grid-template-columns:1fr;row-gap:24px}
 }
 
-/* ---------- 06 · the relative time axis ---------- */
-/* Narrower than the prose and centred (rule 48). A segment is its duration (rule 60):
-   no empty rail behind it; its number sits on it. Proportion comes from flex-grow
-   130 : 70, set inline from the data. */
-.chapter-article * + .ch8-axis{margin-top:30px}
-.ch8-axis{width:min(760px,100%);margin-inline:auto;padding:0}
-.ch8-axis-track{display:flex;align-items:flex-start}
-.ch8-axis-seg{
-  flex-shrink:1;flex-basis:0;min-width:0;position:relative;height:6px;margin-top:13px;
-  border-radius:999px;background:var(--gold);
-}
-.ch8-axis-seg em{
-  position:absolute;inset-inline:0;bottom:12px;text-align:center;font-style:normal;
-  font-size:15px;font-weight:700;color:var(--gold-text);white-space:nowrap;
-}
-.ch8-axis-node{
-  display:flex;flex-direction:column;align-items:center;gap:2px;width:clamp(96px,14vw,150px);
-  margin-inline:-28px;text-align:center;flex-shrink:0;position:relative;z-index:1;
-}
-.ch8-axis-node::before{
-  content:"";width:16px;height:16px;border-radius:999px;background:var(--maroon);
-  border:3px solid var(--panel);box-shadow:0 0 0 1.5px var(--maroon);margin-bottom:6px;margin-top:4px;
-}
-.ch8-axis-node.is-start::before{background:var(--panel)}
-/* the books stand ABOVE the line, so every name sits on one row under its node */
-.ch8-axis{padding-top:clamp(84px,9vw,118px)}
-.ch8-axis-art{position:absolute;bottom:calc(100% - 2px);left:50%;translate:-50% 0;display:block;width:clamp(70px,9vw,110px);height:auto}
-.ch8-axis-art.is-lost{opacity:.85}
-.ch8-axis-node b{font-family:var(--font-heading);font-size:clamp(17px,1.5vw,20px);font-weight:700;color:var(--maroon);line-height:1.2}
-.ch8-axis-book{font-size:15px;color:var(--ink);line-height:1.35}
-.ch8-axis-book.is-lost{color:var(--muted);opacity:.7}
-.ch8-axis-fate{font-size:13px;color:var(--muted);font-style:italic}
-@media (max-width:680px){
-  .ch8-axis-node{width:84px}
-  .ch8-axis-node b{font-size:15px}
-  .ch8-axis-book{font-size:13px}
-  .ch8-axis-seg em{font-size:13px}
-}
-
 /* ---------- 04 · the arcade beside the chain paragraphs ---------- */
 .chapter-article .scrolly-env + .bleed-aside{margin-top:var(--flow-tight)}
 .ch8-arcade .bleed-aside-body > p + p{margin-top:var(--flow)}
@@ -296,44 +257,6 @@
   .ch8-step-name{--step:10px;white-space:normal}
 }
 
-/* ---------- 06 · where the sources were written (click) ---------- */
-.chapter-article .scrolly-env + .ch8-map{margin-top:var(--flow-tight)}
-.ch8-map{margin:0;width:100%}
-.ch8-map-plate{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--edge)}
-.ch8-map-plate > img{position:absolute;inset:0;width:100%;height:100%;display:block}
-.ch8-place{position:absolute;translate:-50% -50%;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;transition:opacity .3s ease}
-.ch8-place:not(.is-lit){opacity:.32}
-.ch8-place b{
-  padding:3px 12px;border-radius:999px;white-space:nowrap;
-  background:color-mix(in srgb,var(--paper) 90%,transparent);border:1px solid var(--edge);
-  font-family:var(--font-heading);font-weight:700;font-size:clamp(13px,1.3vw,18px);line-height:1.3;color:var(--maroon-deep);
-}
-.ch8-place.is-area b{background:transparent;border:0;font-size:clamp(15px,1.7vw,24px);color:var(--maroon);text-shadow:0 0 6px var(--paper),0 0 2px var(--paper);letter-spacing:.02em}
-.ch8-place.is-lit.is-city b{border-color:var(--maroon)}
-.ch8-place-dot{width:14px;height:14px;border-radius:50%;background:var(--maroon);border:3px solid var(--paper);box-shadow:0 0 0 1.5px var(--maroon)}
-.ch8-place.is-city{translate:-50% -9px}
-.ch8-map-arrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.ch8-map-arrow path{fill:none;stroke:var(--maroon);stroke-width:2.5;stroke-dasharray:7 6;vector-effect:non-scaling-stroke}
-.ch8-map-arrow marker path{fill:var(--maroon);stroke:none}
-.ch8-map-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:16px}
-.ch8-map-who{
-  all:unset;cursor:pointer;padding:8px 20px;border-radius:999px;background:var(--panel);border:1px solid var(--edge);
-  font-family:var(--font-heading);font-weight:700;font-size:var(--read);color:var(--maroon);
-}
-.ch8-map-who:hover:not([aria-pressed="true"]){border-color:var(--maroon)}
-.ch8-map-who[aria-pressed="true"]{background:var(--maroon-deep);border-color:var(--maroon-deep);color:var(--cream)}
-.ch8-map-who:focus-visible{outline:2px solid var(--maroon);outline-offset:3px}
-.ch8-map-says{display:grid;margin-top:12px;min-height:3.4em}
-.chapter-article .ch8-map-says p{grid-area:1/1;margin:0;text-align:center;opacity:0;visibility:hidden;transition:opacity .25s ease}
-.chapter-article .ch8-map-says p.is-on{opacity:1;visibility:visible}
-.chapter-article .ch8-map-hint{font-size:14px;color:var(--muted)}
-.ch8-map-say b{font-family:var(--font-heading);color:var(--maroon)}
-@media (max-width:680px){
-  .ch8-place b{font-size:11px;padding:1px 7px}
-  .ch8-place.is-area b{font-size:13px}
-  .ch8-place-dot{width:10px;height:10px;border-width:2px}
-}
-
 /* ---------- 06 · the close ---------- */
 /* the source's last sentence — the Quran and the Sunna named together. Set exactly as
    chapter 5's verdict RENDERS, measured at 1440: Kedem, centred in 700, at the reading
@@ -356,12 +279,8 @@
 
 /* ===== review pass 12.10.2026 (the chapter 9 session, at the user's request) =====
    1 · the banner was dark under the shared 55% veil (rule 42) — lifted.
-   2 · on a phone the map's place names were 11px; 13px is the floor. */
+   2 · (the map's 13px phone floor — the map left the chapter on 22.12.2026). */
 .ch8-hero-media,.ch8-hero-media .ch6-hero-video{filter:brightness(1.3) saturate(1.06)}
-@media (max-width:680px){
-  .ch8-place b{font-size:13px;padding:1px 8px}
-  .ch8-place.is-area b{font-size:14px}
-}
 
 /* ===== LINE LENGTH (11.11.2026 — the user: „תקצר את השורות") =====
    Overrides rule 48 („prose on the full column"): at 1440 a paragraph ran the whole 1025px
@@ -371,14 +290,8 @@
    width keeps it; mechanisms, maps, scenes, pictures and bleeds stay wide. */
 :where(.chapter-article > section) > p{max-width:var(--prose-measure,80%)}
 /* ===== UX pass 11.11.2026 — 14px floor for text in a device =====
-   the spine names (11px on a phone), the map's place names (13) and the axis's fates (13px
-   italic), books and spans (13 on a phone). */
-.ch8-axis-fate{font-size:14px}
+   the spine names (11px on a phone). (The map and the time axis, whose labels this pass also
+   lifted, left the chapter on 22.12.2026 — the lecturer's round.) */
 @media (max-width:680px){
   .ch8-spine{font-size:14px;padding:6px 3px}
-  .ch8-place b{font-size:14px}
-  .ch8-axis-book,.ch8-axis-seg em{font-size:14px}
 }
-/* בוכרה sits 8% from the plate's east edge: on a phone its pill ran 6px past the frame and was
-   clipped. The label steps in (west); the dot stays on the town. */
-@media (max-width:680px){ .ch8-place[data-place="bukhara"] b{translate:-16px 0} }

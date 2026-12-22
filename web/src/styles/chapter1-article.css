@@ -110,6 +110,13 @@
 .ch1-empire-arrow{width:34px;height:34px;flex:none;border-top:3px solid var(--maroon-deep);margin-top:4px}
 .ch1-empire.is-nw .ch1-empire-arrow{border-left:3px solid var(--maroon-deep);order:2}
 .ch1-empire.is-ne .ch1-empire-arrow{border-right:3px solid var(--maroon-deep)}
+/* the frontier tribes (§5.b) — one chip at the road's northern end, under both empires:
+   the source names the two tribes together and does not say which empire each served */
+.ch1-map-tribes{position:absolute;translate:-50% 58px;pointer-events:none;opacity:0;
+  transition:opacity .6s ease,translate .6s ease;
+  font:700 14px/1 var(--font-body);color:var(--gold-soft);background:var(--maroon-deep);
+  border-radius:999px;padding:7px 14px;white-space:nowrap;box-shadow:0 6px 18px rgba(28,10,2,.35)}
+.ch1-map-tribes.is-on{opacity:1;translate:-50% 48px}
 
 @media (max-width:680px){
   .ch1-empire-text b{font-size:14px}
@@ -118,7 +125,7 @@
 }
 @media (prefers-reduced-motion:reduce){
   .ch1-caravan.is-moving .ch1-caravan-coin{animation:none}
-  .ch1-caravan-goods,.ch1-empire{transition:none}
+  .ch1-caravan-goods,.ch1-empire,.ch1-map-tribes{transition:none}
 }
 /* a phone: the plate's span fills the width, so the empires' map x falls off-screen.
    They are pinned to the two upper corners of the stage instead — north-west on the

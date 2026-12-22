@@ -35,7 +35,6 @@ import { SECTION_ORDER as CH11_SECTIONS, STORE_KEY as CH11_STORE_KEY } from '@/l
 import { SECTION_ORDER as CH12_SECTIONS, STORE_KEY as CH12_STORE_KEY } from '@/lib/chapter12/progress'
 import { SECTION_ORDER as CH14_SECTIONS, STORE_KEY as CH14_STORE_KEY } from '@/lib/chapter14/progress'
 import { SECTION_ORDER as CH15_SECTIONS, STORE_KEY as CH15_STORE_KEY } from '@/lib/chapter15/progress'
-import { SECTION_ORDER as CH16_SECTIONS, STORE_KEY as CH16_STORE_KEY } from '@/lib/chapter16/progress'
 /* the number of chapter-6 screens progress is measured against (derived, not hardcoded) */
 const CH6_SCREEN_COUNT = CH6.screens.length
 
@@ -278,7 +277,7 @@ export default function ChaptersScreen() {
             if (n > 0) progress = Math.min(99, Math.round((n / CH12_SECTIONS.length) * 100))
           }
         }
-        /* chapter 14 — a reading chapter; branch written with the chapter (rule 74) */
+        /* chapter 14 — the timeline (chapter 15 until the renumbering, 22.12.2026); rule 74 */
         if (chp.number === 14 && !done) {
           const raw = localStorage.getItem(CH14_STORE_KEY)
           if (raw) {
@@ -287,22 +286,13 @@ export default function ChaptersScreen() {
             if (n > 0) progress = Math.min(99, Math.round((n / CH14_SECTIONS.length) * 100))
           }
         }
-        /* chapter 15 — a reading chapter; branch written with the chapter (rule 74) */
+        /* chapter 15 — the days of remembrance (chapter 16 until the renumbering); rule 74 */
         if (chp.number === 15 && !done) {
           const raw = localStorage.getItem(CH15_STORE_KEY)
           if (raw) {
             const p = JSON.parse(raw) as { sections?: string[] } | null
             const n = Array.isArray(p?.sections) ? p.sections.length : 0
             if (n > 0) progress = Math.min(99, Math.round((n / CH15_SECTIONS.length) * 100))
-          }
-        }
-        /* chapter 16 — a reading chapter; branch written with the chapter (rule 74) */
-        if (chp.number === 16 && !done) {
-          const raw = localStorage.getItem(CH16_STORE_KEY)
-          if (raw) {
-            const p = JSON.parse(raw) as { sections?: string[] } | null
-            const n = Array.isArray(p?.sections) ? p.sections.length : 0
-            if (n > 0) progress = Math.min(99, Math.round((n / CH16_SECTIONS.length) * 100))
           }
         }
         /* chapter 1 — the article since 9.11.2026 (the game, at /chapter1-game, is unlinked);

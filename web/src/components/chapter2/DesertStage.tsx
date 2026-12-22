@@ -9,11 +9,11 @@
    produced. A reader should be able to sit on "קור עז בלילה" for as long as
    they like, which a scroll position cannot offer.
 
-   Ten beats over seven frames of ONE composition (same ridge, same thorn bush,
+   Nine beats (ten until 22.12.2026) over six frames of ONE composition (same ridge, same thorn bush,
    same wash, same range) so moving between them reads as the place changing
    rather than as a slideshow of different places.
 
-   THE DANGER BEAT. §10.b names two dangers in one sentence — חיות טרף ומשודדים.
+   THE DANGER BEAT. §9 names two dangers in one clause — חיות טורפות ושודדי דרכים.
    It is held across three clicks: the sentence alone, then the predators walk
    into the RIGHT of the same frame, then the raiders into the LEFT. The words
    light up as their figure arrives, so the sentence is never cut in half and
@@ -41,7 +41,7 @@ interface Step {
       at „קור עז בלילה." with no verb and no antecedent anywhere on the screen.
       Held, the sentence stays and the item under it changes, which is exactly
       what the scarcity beat does in one screen and what the source's own colon
-      asks for. It is the same fragment, not a repeated one: §9.b is consumed
+      asks for. It is the same fragment, not a repeated one: §9.a (§9.b until 22.12) is consumed
       once, by this slot. */
   lead?: string
   /** the source fragments this beat carries, in order */
@@ -56,26 +56,26 @@ interface Step {
   scene: string
 }
 
-/* §10.b names both dangers in one sentence:
-     "בנוסף לקשיי האקלים, נשקפה סכנה מתמדת מחיות טרף ומשודדים."
-   It is written across three clicks — the lead-in, then each danger as its
-   figure walks into the valley. The split points are FOUND in the source string
+/* §9 names both dangers in one clause (the lecturer's text, 22.12.2026):
+     "ובאופן כללי הוא היווה מרחב מסוכן מפני חיות טורפות ושודדי דרכים."
+   §9.danger is the lead-in and §9.threats the two dangers; it is written across
+   three clicks — the lead-in, then each danger as its figure walks into the valley. The split points are FOUND in the source string
    rather than typed out, so the sentence stays verbatim and an edit upstream
    throws here instead of silently truncating the text on screen. */
-/* §10.a ALONE, and this is the hierarchy fix. The lead used to be
+/* §9.danger (§10.a until 22.12) ALONE, and this is the hierarchy fix. The lead used to be
    `['§9.dry', '§10.a']` — the last two items of the CLIMATE list („יובש.
    צחיחות.") glued to the sentence that opens a different subject entirely, the
    desert as a dangerous place. One beat held the end of one list and the start
    of the next idea, so neither read as what it is. יובש and צחיחות close their
    own list on their own beat now. */
-const DANGER_LEAD = ['§10.a']
-/* the מ is PART of the word: the source reads "מחיות טרף". Cutting at "חיות"
-   ended the first beat on a stranded מ and painted half of one word maroon and
-   half cream — the exact mid-sentence break this device exists to avoid. */
-const BEASTS_WORDS = 'מחיות טרף'
-const RAIDERS_WORDS = 'ומשודדים'
+const DANGER_LEAD = ['§9.danger']
+/* „מפני" goes WITH the beasts: cut after it, the first beat ended on a stranded
+   preposition — the mid-sentence break this device exists to avoid (the old text's
+   „מחיות טרף" taught the same lesson one letter smaller). */
+const BEASTS_WORDS = 'מפני חיות טורפות'
+const RAIDERS_WORDS = 'ושודדי דרכים'
 const DANGER_PARTS = (() => {
-  const s = text('§10.b')
+  const s = text('§9.threats')
   const a = s.indexOf(BEASTS_WORDS)
   const b = s.indexOf(RAIDERS_WORDS)
   /* a split has to land on a WORD boundary, not merely somewhere in the string —
@@ -83,7 +83,7 @@ const DANGER_PARTS = (() => {
   const onBoundary = (i: number) => i === 0 || /[\s,.;:—"'„”]/.test(s[i - 1])
   if (a < 0 || b < 0 || b < a || !onBoundary(a) || !onBoundary(b)) {
     throw new Error(
-      `chapter 2: §10.b must contain "${BEASTS_WORDS}" then "${RAIDERS_WORDS}", each at a word boundary — ${s}`,
+      `chapter 2: §9.threats must contain "${BEASTS_WORDS}" then "${RAIDERS_WORDS}", each at a word boundary — ${s}`,
     )
   }
   return [s.slice(0, a), s.slice(a, b), s.slice(b)]
@@ -112,11 +112,15 @@ const DANGER_PARTS = (() => {
    items as an interruption of one sentence rather than as the list of the one
    above them. A list belongs to the line that introduces it and to nothing
    else. */
+/* 22.12.2026 — THE LECTURER'S TEXT IS THREE SENTENCES, NOT LISTS. The first is cut
+   into the same beats as before (rule 27: cut, never add): its opening is the held
+   lead over the three climate items, its second half the danger. Resources are one
+   beat, the wars one, and the way of life last. The old first beat (desert-1, „תנאי
+   החיים… היו קשים ביותר") is gone with its sentence. */
 const STEPS: Step[] = [
-  { refs: ['§9.a'], frame: 'desert-1.jpg', scene: 'העמק באור ראשון' },
-  { lead: '§9.b', refs: ['§9.day'], frame: 'desert-2.jpg', scene: 'אותו עמק בשיא החום' },
-  { lead: '§9.b', refs: ['§9.night'], frame: 'desert-3.jpg', scene: 'אותו עמק בלילה, כפור על האבנים' },
-  { lead: '§9.b', refs: ['§9.dry'], frame: 'desert-4.jpg', scene: 'אותו עמק ביובש ובאבק' },
+  { lead: '§9.a', refs: ['§9.day'], frame: 'desert-2.jpg', scene: 'אותו עמק בשיא החום' },
+  { lead: '§9.a', refs: ['§9.night'], frame: 'desert-3.jpg', scene: 'אותו עמק בלילה, כפור על האבנים' },
+  { lead: '§9.a', refs: ['§9.dry'], frame: 'desert-4.jpg', scene: 'אותו עמק ביובש ובאבק' },
   { refs: DANGER_LEAD, frame: 'desert-6.jpg', reveal: 1, scene: 'העמק בדמדומים — מרחב מסוכן' },
   { refs: DANGER_LEAD, frame: 'desert-6.jpg', reveal: 2, figures: ['beasts'], scene: 'זאב וצבוע נכנסים לעמק מימין' },
   {
@@ -126,10 +130,10 @@ const STEPS: Step[] = [
     figures: ['beasts', 'raiders'],
     scene: 'שני שודדים רכובים נכנסים לעמק משמאל',
   },
-  { refs: ['§11.a', '§11.list'], frame: 'desert-7.jpg', scene: 'שלולית מכווצת, רצועת מרעה וכתם שדה — כל המשאבים שיש' },
-  { refs: ['§11.b'], frame: 'desert-7.jpg', scene: 'אותו מקום, ועליו נלחמים' },
+  { refs: ['§10.a'], frame: 'desert-7.jpg', scene: 'שלולית מכווצת, רצועת מרעה וכתם שדה — כל המשאבים שיש' },
+  { refs: ['§11.a'], frame: 'desert-7.jpg', scene: 'אותו מקום, ועליו נלחמים' },
   {
-    refs: ['§12.a', '§12.gloss'],
+    refs: ['§11.b'],
     frame: 'desert-5.jpg',
     scene: 'נוסע יחיד בנחל האכזב — החוסן שנולד מן המקום',
   },

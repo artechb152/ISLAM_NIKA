@@ -385,9 +385,10 @@ function Aside({ src, flip, children, className = '' }: { src: string; flip?: bo
 
 /* ---------------- 01 · the word opens ---------------- */
 
-/** A hundred dots are the whole of Islam; fifteen fill. Then a card for each country
-    §0 names — and a country the source gives no number for („רוב מובהק") gets no
-    dots, because drawing some would be inventing one (rule 25). */
+/** A hundred dots are the whole of Islam; thirteen fill („כ-13% לכל היותר" since the
+    lecturer's round, 22.12.2026 — it was fifteen). Then a card for each country §0 names —
+    and a country the source gives no number for („רוב מובהק", „כשליש") gets no dots,
+    because drawing some would be inventing one (rule 25). */
 function Share() {
   const s = meta('shia')
   const ref = useRef<HTMLDivElement | null>(null)
@@ -405,7 +406,9 @@ function Share() {
           <div className="ch9-land" key={one(l.name)}>
             <h3>{one(l.name)}</h3>
             {l.pct == null ? (
-              <div className="ch9-land-maj">{one(s.majority!)}</div>
+              /* no number in the source: „רוב מובהק", or the country's own words („כשליש
+                 מתושבי המדינה", the lecturer's round 22.12) — never dots (rule 25) */
+              <div className="ch9-land-maj">{one(l.label ?? s.majority!)}</div>
             ) : (
               <>
                 <div className="ch9-g10" aria-hidden="true">

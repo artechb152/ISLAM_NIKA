@@ -30,7 +30,6 @@ import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import ChapterSearch from '@/components/chapter6/ChapterSearch'
 import ComicPart from '@/components/Chapter3ComicPart'
-import revelationComic from '@/lib/chapter3/revelation-comic.json'
 import nightComic from '@/lib/chapter3/night-comic.json'
 import { useFindHit } from '@/lib/chapter3/useFindHit'
 import MarkToNotebook from '@/components/MarkToNotebook'
@@ -1259,50 +1258,18 @@ export default function Chapter3() {
               </Section>
 
               {/* ============ 05 · ההתגלות הראשונה ============
-                  The cave returns here as a plate — the banner's promise paid.
-                  No device: a full-screen stage would keep its beats out of the
-                  DOM until clicked, and that exception is already spent in
-                  chapter 2 with a known defect. It must not be spent again on
-                  the most-searched passage in the chapter. */}
+                  ONE PARAGRAPH, THE LECTURER'S OWN (22.12.2026, „במ"): „לא צריך
+                  בכלל את כל הסיפור המצויר. מספיק לכתוב: …". The comic that stood
+                  here (Chapter3ComicPart + revelation-comic.json) and the fold
+                  with the full §17–§23 under it are gone; those fragments are
+                  `omitted` in passages.json, still checked against the source.
+                  The night-journey comic in section 08 is a separate part and
+                  stays. */}
               <Section id="revelation">
                 <Head id="revelation" />
-                {/* THIS SECTION IS THE CHAPTER'S COMIC — the book's own pages for
-                    this part, turned by clicking. See Chapter3ComicPart.tsx.
-
-                    ⚠ TWO BUILDS CAME BEFORE THIS AND BOTH WERE SENT BACK AS „זה
-                    לא קומיקס": a single frame with a caption under it, then a
-                    picture beside a column of words with a counter and buttons.
-                    Both were article devices dressed in the comic's pictures.
-                    What was asked for was the comic — tiers, gutters, lettering
-                    boxes, balloons, a page that turns — and the chapter already
-                    had one, so this is that book, cut to one part. */}
-                <ComicPart script={revelationComic} />
-                {/* THE SOURCE'S OWN WORDS FOR THE SAME STRETCH, whole and in
-                    order. The comic letters §17–§23 condensed; the article's
-                    rule is the verbatim sentence, and this is where it stands —
-                    closed, because the comic has just told it, and open to the
-                    chapter search (a hit inside it opens it). */}
-                <Note id="n-revelation-text" label="הנוסח המלא של הסיפור">
-                  <T r={['§17.a', '§17.b']} em={["אלתחנת'"]} />
-                  <T r="§18.a" em={['חיזיון אמת']} />
-                  <T r="§18.b" em={['גבריאל']} />
-                  <T r="§19.a" em={['אינני קורא']} />
-                  <Verse r="§19.verse" />
-                  <T r="§20.a" />
-                  <T r="§20.b" />
-                  {/* §48 IS THE LECTURER'S OWN WORDING, asked for in panel 31 in
-                      place of a sentence the comic had written itself. It joins
-                      §20 rather than replacing it: §20.b is the source PDF's
-                      sentence and may not come off the page without her word.
-                      ⚠ THE TWO OVERLAP — both say the illiteracy magnifies the
-                      miracle and answers those who claim he wrote the Quran.
-                      Flagged to her; whichever she keeps, the other goes. */}
-                  <T r="§48.a" em={['מגדיל את הנס']} />
-                  <T r="§21.a" em={['ליל הגורל']} />
-                  <T r="§22.a" />
-                  <T r={['§22.b', '§22.c']} />
-                  <T r="§23.a" />
-                </Note>
+                <div className="ch3-body" data-reveal>
+                  <T r="§49.a" em={['המלאך גבריאל', 'מסורה 96 בקוראן']} />
+                </div>
               </Section>
 
               {/* ============ 06 · הטפה למונותאיזם ============

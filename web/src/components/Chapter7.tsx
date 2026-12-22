@@ -557,7 +557,7 @@ export default function Chapter7() {
                 <Head id="sacred" />
                 <Aside art="cut-rajab">
                   <Env id="truce" sectionId="sacred" />
-                  <T refs={['§1.a', '§1.b']} />
+                  <T refs={['§1.a', '§1.b', '§1.b1', '§1.b2']} />
                   <T refs={['§1.c']} />
                 </Aside>
                 {/* FLIPPED (the user, 11.10: „תמונה ימין טקסט שמאל"), so the two paintings
@@ -570,7 +570,6 @@ export default function Chapter7() {
                   <Env id="nasi" sectionId="sacred" />
                   <T refs={['§2.a']} />
                   <T refs={['§2.b']} />
-                  <T refs={['§2.c']} />
                 </Aside>
               </Section>
 

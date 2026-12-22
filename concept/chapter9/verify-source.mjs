@@ -34,12 +34,31 @@ const strip = (text) => {
 const NIQQUD = /[֑-ׇً-ْٰ]/g
 const norm = (s) => s.replace(NIQQUD, '').replace(/[^֐-׿؀-ۿa-zA-Z0-9]/g, '')
 
-const secs = [...md.matchAll(/^### (§\d+)\n([\s\S]*?)(?=\n### |\n## |\n---)/gm)].map(([, id, t]) => [id, t])
+/* סבב התיקונים של המרצה (22.12.2026, מסמך „במ", אושר: „תתקן הכל"). SOURCE-TEXT.md נושא את נוסח
+   המרצה בגוף הסעיף; כל זוג הוא [נוסח המרצה, נוסח ה-PDF]. שתי הבדיקות רצות על הסעיפים אחרי
+   שהזוגות הוחזרו לנוסח החוברת, כך שכל השאר עדיין נבדק אות-אות וסדר-סדר. זוג שאינו נמצא
+   **פעם אחת בדיוק** מפיל. מודפס בכל ריצה. */
+const LECTURER_FIXES = [
+  ["האסלאם השיעי זהו הזרם השני בגודלו באסלאם ומהווה כ-13% לכל היותר מהאסלאם הכללי, והינו רוב מובהק באיראן, אזרביג'אן, עיראק ובח'ריין. בלבנון מהווה השיעה כשליש מתושבי המדינה.",
+   "האסלאם השיעי זהו הזרם השני בגודלו באסלאם, ומהווה כ-15% מהאסלאם הכללי, והינו רוב מובהק באיראן, אזרבייג'ן, עיראק (כ-60%), בחריין (כ-70%) ולבנון (כ-30%)."],
+  ["מבין כינויי המהדי המקובלים: אַלְעַ'אאִבּ (הנעלם), אַלְמַהְדִי (הַמֻּנְחֶה על ידי אללה), צַאחִבּ אַלזַּמַאן (מנהיג הדור).",
+   'מבין כינויי המהדי המקובלים הינם: الغائب (הנעלם), المهدي (המונחה ע"י אללה), صاحب الزمان (אדון/בעל הזמן).'],
+]
+const secsLive = [...md.matchAll(/^### (§\d+)\n([\s\S]*?)(?=\n### |\n## |\n---)/gm)].map(([, id, t]) => [id, t])
+const liveAll = secsLive.map(([, t]) => t).join('\n')
+let fixBad = 0
+for (const [fixed] of LECTURER_FIXES) {
+  const n = liveAll.split(fixed).length - 1
+  if (n !== 1) { fixBad++; console.log(`✗ תיקון מרצה נמצא ${n} פעמים (צריך 1): „${fixed.slice(0, 40)}…"`) }
+}
+console.log(`⚠ ${LECTURER_FIXES.length} תיקוני מרצה (22.12, §0 ו-§18) מוחזרים לנוסח ה-PDF לפני ההשוואה`)
+const undoFixes = (t) => LECTURER_FIXES.reduce((x, [fixed, printed]) => x.split(fixed).join(printed), t)
+const secs = secsLive.map(([id, t]) => [id, undoFixes(t)])
 const body = md.slice(md.indexOf('## פרק תשיעי'), md.indexOf('## מפת הפרק'))
 const heads = [...body.matchAll(/^## (.+)$/gm)].map((m) => m[1])
 const lines = strip(dump)
 
-let bad = 0
+let bad = fixBad
 
 /* ---------- 1 · ריבוי תווים ---------- */
 const bag = (s) => { const m = new Map(); for (const c of s) m.set(c, (m.get(c) ?? 0) + 1); return m }

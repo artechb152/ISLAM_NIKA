@@ -95,7 +95,8 @@ button{font-family:var(--font-body)}
 .chapters-panel{margin-inline:0;padding:clamp(8px,1.4vw,18px) var(--content-gutter) clamp(36px,4.5vw,60px);background:transparent;border-block-end:1px solid var(--edge)}
 
 /* ================= chapter cards (wide, short, torn photos) ================= */
-.cards{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(16px,1.8vw,28px)}
+/* שלושה בשורה: 15 פרקים = חמש שורות מלאות (22.12, אחרי שפרק 14 ירד) */
+.cards{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,1.8vw,28px)}
 .cards > li{display:flex;min-width:0}
 .card{position:relative;width:100%;display:flex;flex-direction:column;text-decoration:none;color:inherit;background:color-mix(in srgb, var(--panel) 92%, transparent);border:1px solid var(--edge);border-radius:10px;box-shadow:0 3px 9px rgba(60,35,18,.06);padding:11px 12px 12px;opacity:0;transform:translateY(12px);animation:card-rise .5s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i) * 30ms);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
 @keyframes card-rise{to{opacity:1;transform:none}}
@@ -228,9 +229,6 @@ a.m-item:hover .m-dot{background:var(--maroon);border-color:var(--maroon)}
 }
 
 /* ================= responsive ================= */
-@media (max-width:1160px){
-  .cards{grid-template-columns:repeat(3,1fr)}
-}
 @media (max-width:1100px){
   .hero-copy{width:min(1000px,92%)}
 }

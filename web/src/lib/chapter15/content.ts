@@ -1,62 +1,112 @@
 /* Chapter 15 content access.
 
-   The chapter is a TABLE in the source — year · event · region of influence, 23 rows
-   and six merged region cells — so passages.json is not a list of sentences but the
-   table itself: `head` (the column headings, §0), `rows` (§1–§23) and `regions`.
-   The page never writes a word of it; it asks for a row by its §N.
+   Every word of the chapter lives in passages.json, keyed by the §N of the
+   source passage and split into named fragments. The article never writes a
+   sentence — it asks for a fragment by reference ("§9.a"). Two things fall out
+   of that:
 
-   Nothing here may be edited to change wording. Edit concept/chapter15/SOURCE-TEXT.md,
-   run concept/chapter15/build-passages.mjs, then concept/chapter15/verify-chapter15.mjs. */
+     · a sentence cannot drift, because it exists in exactly one place;
+     · "every sentence appears exactly once" becomes checkable, because
+       concept/chapter15/verify-chapter15.mjs can diff the fragments that exist
+       against the fragments layout.json consumes.
+
+   Nothing here may be edited to change wording. Edit concept/chapter15/SOURCE-TEXT.md
+   first — it is the source of truth — then mirror the change here and re-run the gate. */
 
 import raw from './passages.json'
-import layoutData from './layout.json'
 
-export interface Row { year: string; text: string }
-export interface Region { id: string; text: string; rows: string[] }
+export interface Fragment {
+  id: string
+  /** the sentence itself */
+  text?: string
+  /** several short lines the source gives as a list */
+  list?: string[]
+  /** the source's own name for this item (יקטן, הפרט, בערות…) */
+  name?: string
+  /** the term this fragment introduces, as editorial metadata. The page does not
+      paint it; `tr` is what sets a taught term in gold. */
+  term?: string
+  /** Phrases inside `text` that the page sets in maroon. They are substrings of the
+      sentence, never new words, and verify-chapter15.mjs fails if one drifts out of it. */
+  em?: string[]
+  /** Transliterated terms inside `text` — שׁוּרָא, גִ'זְיַה, הח'וארג'. Same contract as
+      `em`, a different colour: gold, so a term the chapter is teaching is never mistaken
+      for a fact the chapter is stressing. */
+  tr?: string[]
+  /** An APPROVED REWORDING, printed instead of `text`.
+      The chapter's rule is that every sentence on the page is the source's own.
+      This is the one sanctioned way to depart from it, and it exists so that a
+      departure is a declared fact rather than a quiet edit: `text` still holds
+      the source sentence and is still checked against SOURCE-TEXT.md, and
+      verify-chapter15.mjs lists every `page` it finds so the count can never sit
+      at zero while the page says something else. Add one only when the user has
+      asked for that wording. */
+  page?: string
+  /** italic in the source — see `q()` */
+  q?: string[]
+}
 
 interface PassagesFile {
   number: number
   title: string
-  range: string
   menuTitle: string
-  head: { year: string; event: string; region: string }
-  rows: Record<string, Row>
-  regions: Region[]
-}
-
-export interface Place { cut: string; lon: number; lat: number }
-export interface LayoutSection { id: string; title: string; rows: string[] }
-interface LayoutFile {
-  axis: { from: number; to: number }
-  sections: LayoutSection[]
-  links: Record<string, { ch: number; proof: string }>
-  places: Record<string, Place>
-  regions: Record<string, { shapes: string[]; label: [number, number] }>
-  shapes: Record<string, [number, number][]>
+  passages: Record<string, Fragment[]>
 }
 
 const data = raw as unknown as PassagesFile
-export const LAYOUT = layoutData as unknown as LayoutFile
 
-export const CH15 = { number: data.number, title: data.title, range: data.range, menuTitle: data.menuTitle }
-export const HEAD = data.head
-export const REGIONS = data.regions
-/** every row, in source order — the ruler draws all of them on every stage */
-export const ROW_ORDER = Object.keys(data.rows)
+export const CH15 = { number: data.number, title: data.title, menuTitle: data.menuTitle }
 
-/** `"§6"` → that row. Throws loudly: a typo must never render blank. */
-export function row(ref: string): Row {
-  const r = data.rows[ref]
-  if (!r) throw new Error(`chapter 15: unknown row ${ref}`)
-  return r
+/** `§9` → its fragments, in source order. */
+export function passage(section: string): Fragment[] {
+  const found = data.passages[section]
+  if (!found) throw new Error(`chapter 15: unknown passage ${section}`)
+  return found
 }
 
-/** the merged region cell a row sits in */
-export function regionOf(ref: string): Region {
-  const g = data.regions.find((x) => x.rows.includes(ref))
-  if (!g) throw new Error(`chapter 15: row ${ref} has no region cell`)
-  return g
+/** `"§9.a"` → that one fragment. Throws loudly: a typo must never render blank. */
+export function frag(ref: string): Fragment {
+  const [section, id] = ref.split('.')
+  const found = passage(section).find((f) => f.id === id)
+  if (!found) throw new Error(`chapter 15: unknown fragment ${ref}`)
+  return found
 }
 
-/** a row's year(s) as numbers — „656-874" is the table's one span */
-export const years = (ref: string): number[] => row(ref).year.split('-').map(Number)
+/** The sentence at `ref`, as the page prints it — the approved rewording if the
+    fragment carries one, otherwise the source's own sentence. */
+export function text(ref: string): string {
+  const f = frag(ref)
+  if (f.page) return f.page
+  if (!f.text) throw new Error(`chapter 15: ${ref} carries no text`)
+  return f.text
+}
+
+/** The list at `ref`. */
+export function list(ref: string): string[] {
+  const f = frag(ref)
+  if (!f.list) throw new Error(`chapter 15: ${ref} carries no list`)
+  return f.list
+}
+
+/** Every fragment reference that exists, for the coverage gate and for tests. */
+export function allRefs(): string[] {
+  return Object.entries(data.passages).flatMap(([section, frags]) =>
+    frags.map((f) => `${section}.${f.id}`),
+  )
+}
+
+/** The emphasised phrases at `ref`, or none. */
+export function em(ref: string): string[] {
+  return frag(ref).em ?? []
+}
+
+/** The transliterated terms at `ref`, or none. */
+export function tr(ref: string): string[] {
+  return frag(ref).tr ?? []
+}
+
+/** Phrases inside `text` that the SOURCE sets in italics — none in this chapter; kept so
+    the gate's contract matches chapter 10's. A substring of the sentence, checked by the gate. */
+export function q(ref: string): string[] {
+  return frag(ref).q ?? []
+}

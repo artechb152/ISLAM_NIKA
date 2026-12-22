@@ -14,9 +14,12 @@
    Run: node concept/chapter11/verify-chapter11.mjs
 */
 import { readFile } from 'node:fs/promises'
+import { applyLecturerFixes, lecturerNote } from './lecturer-fixes.mjs'
 
 const here = new URL('.', import.meta.url)
-const src = await readFile(new URL('SOURCE-TEXT.md', here), 'utf8')
+/* סבב התיקונים של המרצה (מסמך „במ") מוחל על המקור לפני הכול — ראו lecturer-fixes.mjs */
+const src = applyLecturerFixes(await readFile(new URL('SOURCE-TEXT.md', here), 'utf8'))
+console.log(lecturerNote())
 const data = JSON.parse(await readFile(new URL('../../web/src/lib/chapter11/passages.json', here), 'utf8'))
 
 let layout = null

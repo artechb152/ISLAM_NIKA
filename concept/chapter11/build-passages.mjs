@@ -6,9 +6,12 @@
    tr = gold transliteration — both must be substrings of their own fragment (the gate checks).
    Run: node concept/chapter11/build-passages.mjs */
 import { readFile, writeFile } from 'node:fs/promises'
+import { applyLecturerFixes, lecturerNote } from './lecturer-fixes.mjs'
 
 const here = new URL('.', import.meta.url)
-const src = await readFile(new URL('SOURCE-TEXT.md', here), 'utf8')
+/* סבב התיקונים של המרצה (מסמך „במ") מוחל על המקור לפני הכול — ראו lecturer-fixes.mjs */
+const src = applyLecturerFixes(await readFile(new URL('SOURCE-TEXT.md', here), 'utf8'))
+console.log(lecturerNote())
 const body = src.slice(src.indexOf('## פרק אחד עשר'), src.indexOf('## הערות עריכה'))
 const secs = {}
 for (const m of body.matchAll(/^### (§\d+)\n([\s\S]*?)(?=\n### |\n## |\n---|$)/gm)) secs[m[1]] = m[2].trim()
@@ -27,9 +30,9 @@ const CUT = {
     ['taymiyya', 'המלומד המוסלמי'], ['israel', 'במדינת ישראל']],
   '§3': [['a', 'בעולם הערבי']],
   '§4': [['two', 'נהוג לחלק'], ['wasat', 'הזרם הראשון הוא'], ['worldview', 'הוסטיה איננה רק'], ['alt', 'הוסטיה מציגה'],
-    ['roots', 'אסכולה זו יונקת'], ['slogan', 'מכיוון שבאסלאם'], ['maqasid', 'הפתרון הזה משתלב'],
-    ['mechs', 'המנגנונים בהם'], ['maslaha', 'האחד הוא המצלחה'], ['darura', 'השני הוא'],
-    ['rule', 'כל מה שמגן'], ['slip', 'הזרם הוסטי מתיר']],
+    ['roots', 'אסכולה זו יונקת'], ['slogan', 'מכיוון שבאסלאם'],
+    ['mechs', 'הזרם הוסטי באסלאם נעזר'], ['maslaha', 'האחד נקרא'], ['darura', 'השני נקרא'],
+    ['slip', 'הזרם הוסטי מתיר']],
   '§5': [['born', 'חכם הדת'], ['exile', 'גורש לקטר'], ['minorities', 'כמו כן, מזוהה'], ['hamas', 'עשוי להיחשב'], ['died', 'מת בקטר']],
   '§6': [['name', 'הזרם השני הוא'], ['bida', 'כל הוספה נקראת'], ['tawhid', 'עקרונות היסוד'], ['graves', 'ולכן, הם אוסרים'],
     ['wala', 'בנוסף, הסלפים'], ['apart', 'הסלפים מצווים'], ['images', 'הסלפים לא מציירים'],
@@ -70,11 +73,9 @@ const EM = {
   '§4.alt': ['כחלופה למתמערבים'],
   '§4.roots': ['ממוחמד עבדה ורשיד רדא'],
   '§4.slogan': ['"הקלה בפסיקת ההלכה והפצת הדת בדרכי נועם"'],
-  '§4.maqasid': ['מטרות-העל של האסלאם'],
-  '§4.mechs': ['להקל על ההלכה'],
-  '§4.maslaha': ['התועלת'],
-  '§4.darura': ['ההכרח', "'פיקוח נפש'"],
-  '§4.rule': ['"לכתחילה"'],
+  '§4.mechs': ['בשני מנגנונים עיקריים'],
+  '§4.maslaha': ['תועלת אסטרטגית'],
+  '§4.darura': ['הכרח', 'פיקוח נפש'],
   '§4.slip': ['לזלוג מאסכולה הלכתית אחת לאחרת', 'להוסיף עוד מטרות-על'],
   '§5.born': ['יוסף אלקרדאוי'],
   '§5.exile': ['האיגוד העולמי לחכמי הדת'],
@@ -95,20 +96,18 @@ const TR = {
   '§0.ibadat': ['עבאדאת'],
   '§0.muamalat': ['מעאמלאת'],
   '§0.sharia': ['שריעה'],
-  '§0.fiqh': ['פקה', 'אצול אל-פקה'],
+  '§0.fiqh': ['פִקְה', 'אצול אל-פקה'],
   '§1.sunna': ['הסונה'],
-  '§1.ijma': ["אג'מאע"],
-  '§1.qiyas': ['קיאס'],
+  '§1.ijma': ["אִגְ'מַאע"],
+  '§1.qiyas': ['קִיאַס'],
   '§2.hanafi': ['האסכולה החנפית'],
   '§2.maliki': ['האסכולה המאלכית'],
   '§2.shafii': ['האסכולה השאפעית'],
   '§2.hanbali': ['האסכולה החנבלית'],
   '§4.wasat': ['וסטיה'],
   '§4.slogan': ['التيسير في الفتوى والتبشير في الدعوة'],
-  '§4.maqasid': ['מקאצד אלשריעה'],
-  '§4.maslaha': ['המצלחה'],
-  '§4.darura': ["הד'רורה"],
-  '§4.rule': ['מצלחה', 'מפסדה'],
+  '§4.maslaha': ['מצלחה'],
+  '§4.darura': ["ד'רורה"],
   '§5.minorities': ['פקה אלאקליאת'],
   '§6.name': ['סלף'],
   '§6.bida': ['"בדעה"'],

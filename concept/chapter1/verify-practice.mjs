@@ -14,8 +14,7 @@ const flat = (s) => String(s).replace(/[֑-ׇ]/g, '').replace(/[\s„“”"'׳*
 const F = flat(body)
 
 const PARAPHRASE = {
-  'הנביא הביא בשורה חדשה, שלא הייתה לפניו': 'מסיח; היפוכו של §39 („לא הביא בשורה חדשה, אלא החזיר עטרה ליושנה")',
-  'הביזנטים השליטו את הנצרות בחצי האי': 'מסיח; היפוכו של §47 („לא הצליחו להשליט את דתם שם")',
+  'הביזנטים השליטו את הנצרות בחצי האי': 'מסיח; היפוכו של §29 („לא השליטו את דתם עליהם")',
 }
 const PF = new Set(Object.keys(PARAPHRASE).map(flat))
 const phrasesOf = (q) => [...(q.options ?? []).map((o) => o.text), ...(q.pairs ?? []).flatMap((p) => [p.left, p.right]), ...(q.steps ?? [])]
@@ -43,4 +42,4 @@ for (const q of Q) {
 const used = Object.keys(PARAPHRASE).filter((k) => Q.some((q) => phrasesOf(q).some((ph) => flat(ph) === flat(k))))
 if (used.length !== Object.keys(PARAPHRASE).length) errors.push('ניסוח מוצהר שאף שאלה לא משתמשת בו')
 if (errors.length) { console.error('❌\n' + errors.map((e) => ' - ' + e).join('\n')); process.exit(1) }
-console.log(`✅ ${Q.length} שאלות · כל ביטוי מהמקור או מוצהר (${used.length} מוצהרים, שניהם מסיחים)`)
+console.log(`✅ ${Q.length} שאלות · כל ביטוי מהמקור או מוצהר (${used.length} מוצהרים, כולם מסיחים)`)

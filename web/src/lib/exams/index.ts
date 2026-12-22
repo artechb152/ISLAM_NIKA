@@ -22,10 +22,9 @@ import ch12 from './banks/ch12.json'
 import ch13 from './banks/ch13.json'
 import ch14 from './banks/ch14.json'
 import ch15 from './banks/ch15.json'
-import ch16 from './banks/ch16.json'
 
 /* לפי סדר הפרקים, לא לפי סדר הכתיבה — הסדר הזה הוא מה שמסך הבנייה מצייר. */
-export const BANKS: Bank[] = [ch1, ch2, ch3, ch4, ch5, ch6, ch7, ch8, ch9, ch10, ch11, ch12, ch13, ch14, ch15, ch16] as unknown as Bank[]
+export const BANKS: Bank[] = [ch1, ch2, ch3, ch4, ch5, ch6, ch7, ch8, ch9, ch10, ch11, ch12, ch13, ch14, ch15] as unknown as Bank[]
 
 /* `as const` על הצמד ולא בלעדיו: בלי זה `.map` מסיק `(number | Bank)[][]`,
    ו-`new Map` אינו מקבל את זה. */

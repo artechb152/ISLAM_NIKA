@@ -6,8 +6,11 @@
    multi לפחות אחת. ואף שאלה לא נוגעת בחמש מטרות-העל (הערת עריכה 3, כלל 25).
    ריצה: node concept/chapter11/verify-practice.mjs */
 import { readFile } from 'node:fs/promises'
+import { applyLecturerFixes, lecturerNote } from './lecturer-fixes.mjs'
 const here = new URL('.', import.meta.url)
-const src = await readFile(new URL('SOURCE-TEXT.md', here), 'utf8')
+/* סבב התיקונים של המרצה (מסמך „במ") מוחל על המקור לפני הכול — ראו lecturer-fixes.mjs */
+const src = applyLecturerFixes(await readFile(new URL('SOURCE-TEXT.md', here), 'utf8'))
+console.log(lecturerNote())
 const Q = JSON.parse(await readFile(new URL('../../web/src/lib/chapter11/practice.json', here), 'utf8')).questions
 const body = src.slice(src.indexOf('## פרק אחד עשר'), src.indexOf('## הערות עריכה'))
 const flat = (s) => String(s).replace(/[֑-ׇ]/g, '').replace(/[\s„“”"'׳״*.,:;()\[\]–—\-?!]/g, '')

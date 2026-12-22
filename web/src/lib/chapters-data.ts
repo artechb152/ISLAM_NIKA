@@ -129,11 +129,8 @@ export const chapterCategories: CategoryDef[] = [
         href: '/chapter13',
         available: true,
       }),
-      /* the title as the booklet prints it („מתוך", not „בחומר") — the chapter's own h1 */
-      ch(14, 'מוטיבים אסלאמיים מתוך המודיעין הגלוי', {
-        href: '/chapter14',
-        available: true,
-      }),
+      /* פרק 14 הישן, „מוטיבים אסלאמיים מתוך המודיעין הגלוי", ירד לבקשת המרצה (22.12.2026) —
+         archive/chapter14-motifs/. הפרקים שאחריו עלו מספר: ציר הזמן הוא 14, ימי הציון 15. */
     ],
   },
   {
@@ -142,12 +139,12 @@ export const chapterCategories: CategoryDef[] = [
     title: 'זמן',
     icon: 'cap',
     chapters: [
-      ch(15, 'ציר הזמן בראשית האסלאם', {
-        href: '/chapter15',
+      ch(14, 'ציר הזמן בראשית האסלאם', {
+        href: '/chapter14',
         available: true,
       }),
-      ch(16, 'ימי ציון ואזכור', {
-        href: '/chapter16',
+      ch(15, 'ימי ציון ואזכור', {
+        href: '/chapter15',
         available: true,
       }),
     ],

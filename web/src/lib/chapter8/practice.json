@@ -113,7 +113,6 @@
       "type": "single",
       "sources": "§10",
       "label": "הסירה",
-      "photo": "hisham-cut.webp",
       "prompt": "על מה מבוסס „אלסירה אלנבויה\" של אבן השאם?",
       "options": [
         { "text": "ציטוטים נבחרים מספרו המקורי של אבן אסחאק", "right": true },

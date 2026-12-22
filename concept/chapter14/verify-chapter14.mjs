@@ -1,217 +1,109 @@
-/* Chapter 14 fidelity gate. Three invariants, all machine-checked:
+/* שער הפרק — פרק 14 · נאמנות · כיסוי · פעם אחת בדיוק.
 
-   1. FIDELITY  — every fragment in passages.json appears verbatim in SOURCE-TEXT.md.
-                  Nothing in the chapter may be a sentence I wrote.
-   2. COVERAGE  — every §N in SOURCE-TEXT.md has at least one fragment.  0 orphans.
-   3. ONCE      — the layout consumes every fragment EXACTLY once: nothing dropped,
-                  nothing printed twice. This is the invariant that used to be a
-                  promise; here it fails the build instead.
-   4. ORDER     — and in SOURCE ORDER. The user's instruction for this chapter (3.11.2026):
-                  „מה שכתוב במקור צריך להיכנס לפרק 1 ב-1". Walking layout.json in document
-                  order must yield the fragments exactly as SOURCE-TEXT.md runs — so the
-                  chapter, read top to bottom, IS the source, word for word.
+   1. נאמנות — passages.json זהה ל-SOURCE-TEXT: הכותרת והטווח, שורת הכותרות (§0), כל שורה
+      (שנה ואירוע) וכל תא גאוגרפיה עם השורות שהוא מכסה.
+   2. כיסוי ופעם אחת — כל שורה יושבת במקטע אחד בדיוק, והמקטעים עוברים על §1–§23 בסדר המקור.
+      כל תא גאוגרפיה כולו בתוך מקטע אחד, כך שהתווית שלו מודפסת על במה אחת בלבד.
+   3. מה שעורכי נבדק מול מה שהוא טוען:
+      · כותרת מקטע = השנה הראשונה שלו – השנה הגדולה בו (כלל 32: נגזר, לא מועתק);
+      · קצות הציר = הטווח שבכותרת הפרק;
+      · קישור לפרק — המחרוזת proof נמצאת ב-passages של אותו פרק, והנתיב קיים;
+      · שם מקום על המפה — חיתוך מהאירוע של אותה שורה (כלל 27);
+      · לכל תא יש מצב על המפה, ולכל צורה שהמצב מזכיר יש קואורדינטות.
 
-   Run: node concept/chapter14/verify-chapter14.mjs
-*/
-import { readFile } from 'node:fs/promises'
+   ריצה: node concept/chapter14/verify-chapter14.mjs */
+import { readFile, access } from 'node:fs/promises'
 
 const here = new URL('.', import.meta.url)
-const src = await readFile(new URL('SOURCE-TEXT.md', here), 'utf8')
-const data = JSON.parse(await readFile(new URL('../../web/src/lib/chapter14/passages.json', here), 'utf8'))
+const web = new URL('../../web/', here)
+const md = await readFile(new URL('SOURCE-TEXT.md', here), 'utf8')
+const P = JSON.parse(await readFile(new URL('src/lib/chapter14/passages.json', web), 'utf8'))
+const L = JSON.parse(await readFile(new URL('src/lib/chapter14/layout.json', web), 'utf8'))
 
-let layout = null
-try {
-  layout = JSON.parse(await readFile(new URL('../../web/src/lib/chapter14/layout.json', here), 'utf8'))
-} catch (err) {
-  /* no layout yet is fine; a layout that does not parse must fail, not be skipped */
-  if (err.code !== 'ENOENT') throw err
+let bad = 0
+const fail = (m) => { bad++; console.log('✗ ' + m) }
+const ok = (m) => console.log('✓ ' + m)
+
+/* ---------- 1 · נאמנות ---------- */
+const body = md.slice(md.indexOf('## פרק ארבעה עשר'), md.indexOf('## הערות עריכה'))
+const title = body.match(/^## פרק ארבעה עשר: (.+)$/m)[1]
+if (`${P.title} ${P.range}` !== title) fail(`הכותרת: "${P.title} ${P.range}" מול "${title}"`)
+
+const src = {}
+let region = null
+const srcRegions = []
+for (const block of body.split(/\n(?=## |### )/)) {
+  const h = block.match(/^## (.+)$/m)
+  if (h && !h[1].startsWith('פרק ')) { region = { text: h[1].trim(), rows: [] }; srcRegions.push(region); continue }
+  const s = block.match(/^### (§\d+)\n([\s\S]*)$/)
+  if (!s) continue
+  src[s[1]] = s[2].trim().split('\n').map((l) => l.trim())
+  if (s[1] !== '§0') region.rows.push(s[1])
 }
-
-const errors = []
-const warn = []
-/* Sentences the user asked to be printed in different words from the source.
-   They are collected and PRINTED, never merely tolerated: the whole worth of
-   this gate is that "no invented sentences" is a fact and not a slogan, so a
-   sanctioned departure has to be visible every single run. */
-const reworded = []
-const omitted = []
-
-/* ---------- 1 · fidelity ---------- */
-/* compare with punctuation and quote glyphs stripped: the layout is allowed to
-   set a sentence in a heading or a caption, never to change its words */
-const flat = (s) => s.replace(/[\s„”"'.,:;()\[\]–—\-]/g, '')
-const flatSrc = flat(src)
-
-const sections = new Set([...src.matchAll(/^#{3} (§\d+)/gm)].map((m) => m[1]))
-const allFragments = []
-
-for (const [sec, frags] of Object.entries(data.passages)) {
-  if (!sections.has(sec)) errors.push(`סעיף שלא קיים ב־SOURCE-TEXT: ${sec}`)
-  if (!Array.isArray(frags) || !frags.length) {
-    errors.push(`${sec}: אין קטעים`)
-    continue
-  }
-  const ids = new Set()
-  for (const f of frags) {
-    if (!f.id) errors.push(`${sec}: קטע בלי id`)
-    if (ids.has(f.id)) errors.push(`${sec}: id כפול "${f.id}"`)
-    ids.add(f.id)
-
-    /* `page` is deliberately NOT in this list: it is the approved rewording and
-       by definition is not in the source. `text` still is, and still must be —
-       so the source sentence stays on record and stays checked. */
-    const strings = [f.text, f.name, ...(f.list ?? [])].filter((s) => typeof s === 'string' && s.trim())
-    if (!strings.length) errors.push(`${sec}.${f.id}: קטע ריק`)
-    for (const s of strings) {
-      if (!flatSrc.includes(flat(s))) {
-        errors.push(`${sec}.${f.id}: טקסט שאינו במקור — "${s.slice(0, 56)}…"`)
-      }
-    }
-    /* An `em` phrase is a span the page sets in maroon inside its own sentence. It
-       changes no words, but it is still a claim about the text — that this run of
-       characters is there — so it is checked like everything else, against the
-       fragment it belongs to rather than against the whole source. A phrase that
-       drifted by one character would silently stop highlighting and nobody would
-       see it; here it fails the build. */
-    /* `em` is a maroon emphasis, `tr` a gold transliteration. Both are spans the page
-       sets inside its own sentence, both change no words, and both are still claims
-       about the text — that this run of characters is there — so both are checked
-       against the fragment they belong to. A phrase that drifted by one character would
-       silently stop highlighting and nobody would see it; here it fails the build. */
-    for (const [field, label] of [['em', 'הדגשה'], ['tr', 'תעתיק'], ['q', 'ציטוט נטוי']]) {
-      const list = f[field]
-      if (!list) continue
-      if (!Array.isArray(list) || !list.length) errors.push(`${sec}.${f.id}: ${field} ריק`)
-      for (const phrase of list) {
-        if (!f.text || !f.text.includes(phrase)) {
-          errors.push(`${sec}.${f.id}: ${label} שאינו במשפט — "${phrase}"`)
-        }
-      }
-    }
-    /* the two must not overlap: a phrase in both would be painted twice, and the second
-       pass would cut the first one's element in half */
-    for (const phrase of f.tr ?? []) {
-      if ((f.em ?? []).includes(phrase)) errors.push(`${sec}.${f.id}: "${phrase}" גם הדגשה וגם תעתיק`)
-    }
-    /* a motif's `points` are the spans of the speech it lights. Each is a claim that this
-       run of characters is in that fragment, so it is checked against the fragment it names. */
-    for (const pt of f.points ?? []) {
-      const [ps, pi] = (pt.from ?? '').split('.')
-      const target = (data.passages[ps] ?? []).find((x) => x.id === pi)?.text
-      if (!target) errors.push(`${sec}.${f.id}: נקודה מפנה לקטע שלא קיים — ${pt.from}`)
-      else if (!target.includes(pt.at)) errors.push(`${sec}.${f.id}: נקודה שאינה בנאום — "${pt.at}"`)
-    }
-    /* a motif's `head` is the lettered opening of its own sentence, set as the card heading */
-    if (f.head !== undefined && !(f.text ?? '').startsWith(f.head)) errors.push(`${sec}.${f.id}: כותרת מוטיב שאינה פתיחת המשפט — "${f.head}"`)
-    if (f.page) {
-      if (!f.text) errors.push(`${sec}.${f.id}: ניסוח חלופי בלי משפט מקור לצידו`)
-      reworded.push(`${sec}.${f.id}`)
-    }
-    /* a fragment the user asked to leave off the page. It stays here, and stays
-       checked against the source — it is simply not printed, and the layout is
-       not required to consume it. Reported every run for the same reason the
-       rewordings are: an omission that nobody can see is an omission nobody
-       remembers making. */
-    if (f.omitted) {
-      if (f.page) errors.push(`${sec}.${f.id}: גם מוסר וגם מנוסח מחדש`)
-      omitted.push(`${sec}.${f.id}`)
-    }
-    allFragments.push(`${sec}.${f.id}`)
-  }
+if ([P.head.year, P.head.event, P.head.region].join('|') !== src['§0'].join('|')) fail('§0 — שורת הכותרות אינה זהה למקור')
+const rowIds = Object.keys(src).filter((k) => k !== '§0')
+for (const id of rowIds) {
+  const r = P.rows[id]
+  if (!r) { fail(`${id} חסר ב-passages`); continue }
+  if (r.year !== src[id][0] || r.text !== src[id][1]) fail(`${id}: "${r.year} ${r.text}" מול "${src[id].join(' ')}"`)
 }
+for (const id of Object.keys(P.rows)) if (!src[id]) fail(`${id} ב-passages ואינו במקור`)
+if (JSON.stringify(P.regions.map((g) => [g.text, g.rows])) !== JSON.stringify(srcRegions.map((g) => [g.text, g.rows])))
+  fail('תאי הגאוגרפיה ב-passages אינם זהים למקור')
+if (!bad) ok(`נאמנות — כותרת, §0, ${rowIds.length} שורות ו-${srcRegions.length} תאים זהים ל-SOURCE-TEXT`)
 
-/* ---------- 1b · whole: the fragments of a § rebuild it, character for character ----------
-   chapter 14's passages are CUT from the § by build-passages.mjs, so the cut must be
-   lossless: joined with a space they equal the § (whitespace aside). A word that fell
-   between two fragments would otherwise vanish without any gate noticing. */
-const body = src.slice(src.indexOf('## פרק ארבעה עשר'), src.indexOf('## הערות עריכה'))
-const srcSecs = Object.fromEntries([...body.matchAll(/^### (§\d+)\n([\s\S]*?)(?=\n### |\n## |$)/gm)].map((m) => [m[1], m[2].trim()]))
-const ws = (s) => s.replace(/\s+/g, '')
-for (const [sec, frags] of Object.entries(data.passages)) {
-  const joined = frags.map((f) => f.text ?? '').join(' ')
-  if (srcSecs[sec] && ws(joined) !== ws(srcSecs[sec])) errors.push(`${sec}: הקטעים אינם מרכיבים את הסעיף בשלמותו`)
+/* ---------- 2 · כיסוי ופעם אחת ---------- */
+const placed = L.sections.flatMap((s) => s.rows)
+const seen = new Map()
+for (const r of placed) seen.set(r, (seen.get(r) ?? 0) + 1)
+const twice = [...seen].filter(([, n]) => n > 1).map(([r]) => r)
+const missing = rowIds.filter((r) => !seen.has(r))
+const foreign = placed.filter((r) => !P.rows[r])
+if (twice.length) fail('שורות שמודפסות פעמיים: ' + twice.join(' '))
+if (missing.length) fail('שורות שלא הודפסו: ' + missing.join(' '))
+if (foreign.length) fail('מזהים שאינם שורות: ' + foreign.join(' '))
+if (placed.join() !== rowIds.join()) fail('המקטעים אינם עוברים על השורות בסדר המקור')
+const sectionOf = new Map(L.sections.flatMap((s) => s.rows.map((r) => [r, s.id])))
+for (const g of P.regions) {
+  const homes = new Set(g.rows.map((r) => sectionOf.get(r)))
+  if (homes.size !== 1) fail(`התא "${g.text}" נחצה בין מקטעים: ${[...homes].join(' · ')}`)
 }
+if (!twice.length && !missing.length && !foreign.length) ok(`כיסוי — ${placed.length}/${rowIds.length} שורות, כל אחת פעם אחת, בסדר המקור; כל תא בתוך מקטע אחד`)
 
-/* ---------- 2 · coverage ---------- */
-for (const sec of sections) {
-  if (!data.passages[sec]) errors.push(`סעיף שאיש לא אומר: ${sec}`)
+/* ---------- 3 · מה שעורכי ---------- */
+const nums = (y) => y.split('-').map(Number)
+for (const s of L.sections) {
+  const years = s.rows.flatMap((r) => nums(P.rows[r].year))
+  const want = `${nums(P.rows[s.rows[0]].year)[0]}–${Math.max(...years)}`
+  if (s.title !== want) fail(`כותרת המקטע ${s.id}: "${s.title}", נגזר "${want}"`)
 }
+const [from, to] = P.range.match(/\d+/g).map(Number)
+if (L.axis.from !== from || L.axis.to !== to) fail(`קצות הציר ${L.axis.from}–${L.axis.to} מול הטווח ${from}–${to}`)
+ok(`${L.sections.length} כותרות מקטע וקצות הציר נגזרים מהשורות ומהכותרת`)
 
-/* ---------- 3 · exactly once ---------- */
-if (layout) {
-  const used = new Map()
-  const walk = (node) => {
-    if (typeof node === 'string') {
-      if (/^§\d+\.[\w-]+$/.test(node)) { used.set(node, (used.get(node) ?? 0) + 1); seq.push(node) }
-      return
-    }
-    if (Array.isArray(node)) return node.forEach(walk)
-    /* a device label {from, cut} QUOTES a fragment, it does not print it: its `from`
-       is not a consumption. Each cut is checked below instead. */
-    if (node && typeof node === 'object') {
-      if (typeof node.from === 'string' && Array.isArray(node.cut)) return labels.push(node)
-      return Object.values(node).forEach(walk)
-    }
-  }
-  const labels = []
-  const seq = []
-  walk(layout)
-
-  /* ---------- 4 · source order ---------- */
-  const want = allFragments.filter((r) => !omitted.includes(r))
-  const off = want.findIndex((r, i) => seq[i] !== r)
-  if (off >= 0 || seq.length !== want.length) {
-    const i = off >= 0 ? off : Math.min(seq.length, want.length)
-    errors.push(`הפרק אינו המקור בסדרו: במקום ${i + 1} מודפס ${seq[i] ?? '—'} ובמקור ${want[i] ?? '—'}`)
-  }
-
-  /* every device label is cut out of its fragment's own sentence (rule 27) */
-  const fragText = (ref) => {
-    const [sec, id] = ref.split('.')
-    return (data.passages[sec] ?? []).find((f) => f.id === id)?.text
-  }
-  for (const { from, cut } of labels) {
-    const t = fragText(from)
-    if (!t) { errors.push(`תווית מפנה לקטע שלא קיים: ${from}`); continue }
-    for (const c of cut) if (!t.includes(c)) errors.push(`תווית שאינה חתוכה מהמשפט שלה: ${from} — "${c}"`)
-  }
-
-  for (const ref of allFragments) {
-    const n = used.get(ref) ?? 0
-    if (n === 0 && !omitted.includes(ref)) errors.push(`קטע שלא מופיע בפרק: ${ref}`)
-    if (n > 0 && omitted.includes(ref)) errors.push(`קטע מסומן כמוסר אך הפריסה צורכת אותו: ${ref}`)
-    if (n > 1) errors.push(`קטע שמופיע ${n} פעמים: ${ref}`)
-  }
-  for (const ref of used.keys()) {
-    if (!allFragments.includes(ref)) errors.push(`הפריסה מפנה לקטע שלא קיים: ${ref}`)
-  }
-  const ids = layout.sections?.map((s) => s.id) ?? []
-  if (new Set(ids).size !== ids.length) errors.push('מזהי מקטעים כפולים בפריסה')
-} else {
-  warn.push('layout.json עדיין לא קיים — בדיקת „פעם אחת בלבד“ תרוץ כשייווצר')
+const flat = (o) => typeof o === 'string' ? o : Array.isArray(o) ? o.map(flat).join(' ') : o && typeof o === 'object' ? Object.values(o).map(flat).join(' ') : ''
+const chText = {}
+let links = 0
+for (const [ref, { ch, proof }] of Object.entries(L.links)) {
+  if (!P.rows[ref]) { fail(`קישור לשורה שאינה קיימת: ${ref}`); continue }
+  chText[ch] ??= flat(JSON.parse(await readFile(new URL(`src/lib/chapter${ch}/passages.json`, web), 'utf8')))
+  if (!chText[ch].includes(proof)) fail(`${ref} → פרק ${ch}: "${proof}" אינו בפרק`)
+  try { await access(new URL(`src/app/(chapter${ch})/chapter${ch}/page.tsx`, web)) } catch { fail(`${ref} → פרק ${ch}: אין נתיב /chapter${ch}`) }
+  links++
 }
+ok(`${links} קישורים לפרקים — כל אחד נשען על משפט שנמצא באותו פרק`)
 
-const external = [...src.matchAll(/^#{3} (§\d+)/gm)].map((m) => m[1])
-console.log(
-  `סעיפי מקור: ${sections.size} · קטעים: ${allFragments.length} · ` +
-    `מקטעים בפריסה: ${layout ? layout.sections.length : '—'}`,
-)
-for (const w of warn) console.log('⚠ ' + w)
-if (errors.length) {
-  console.error('❌\n' + errors.map((e) => ' - ' + e).join('\n'))
-  process.exit(1)
+for (const [ref, p] of Object.entries(L.places)) {
+  if (!P.rows[ref]?.text.includes(p.cut)) fail(`${ref}: המקום "${p.cut}" אינו חיתוך מ"${P.rows[ref]?.text}"`)
 }
-if (omitted.length) {
-  console.log(`⚠ קטעים שהוסרו מהעמוד באישור המשתמשת: ${omitted.join(', ')}`)
+ok(`${Object.keys(L.places).length} שמות מקום — כל אחד חיתוך מהאירוע שלו`)
+
+for (const g of P.regions) {
+  const st = L.regions[g.id]
+  if (!st) { fail(`לתא "${g.text}" אין מצב על המפה`); continue }
+  for (const sh of st.shapes) if (!L.shapes[sh]) fail(`המצב ${g.id} מזכיר צורה חסרה: ${sh}`)
 }
-if (reworded.length) {
-  console.log(`⚠ ניסוחים מאושרים על ידי המשתמשת (מודפסים במקום משפט המקור): ${reworded.join(', ')}`)
-}
-const qCount = Object.values(data.passages).flat().reduce((n, f) => n + (f.q?.length ?? 0), 0)
-const emCount = Object.values(data.passages).flat().reduce((n, f) => n + (f.em?.length ?? 0), 0)
-const trCount = Object.values(data.passages).flat().reduce((n, f) => n + (f.tr?.length ?? 0), 0)
-console.log(
-  `✅ נאמנות מלאה · ${external.length} סעיפים · ${emCount} הדגשות, ${trCount} תעתיקים ו-${qCount} ציטוט נטוי מאומתים · ` +
-    `${reworded.length ? `${reworded.length} ניסוחים מאושרים, כל השאר מהמקור` : 'אפס משפטים מומצאים'}` +
-    `${layout ? ' · כל קטע פעם אחת בדיוק ובסדר המקור' : ''}`,
-)
+ok(`${P.regions.length} מצבי מפה, אחד לכל תא`)
+
+console.log(bad ? `\n✗ ${bad} כשלים` : '\n✓ השער עבר')
+process.exit(bad ? 1 : 0)
