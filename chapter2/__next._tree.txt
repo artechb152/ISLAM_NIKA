@@ -3,4 +3,4 @@
 :HL["/ISLAM_NIKA/_next/static/css/8148d52019f061c6.css","style"]
 :HL["/ISLAM_NIKA/_next/static/css/d2e57ab765bf53ab.css","style"]
 :HL["/ISLAM_NIKA/_next/static/css/b36e1ad0f8e6fdf7.css","style"]
-0:{"tree":{"name":"","param":null,"prefetchHints":0,"slots":{"children":{"name":"(chapter2)","param":null,"prefetchHints":16,"slots":{"children":{"name":"chapter2","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"VsPb3nTktev-4HM11ChXi"}
+0:{"tree":{"name":"","param":null,"prefetchHints":0,"slots":{"children":{"name":"(chapter2)","param":null,"prefetchHints":16,"slots":{"children":{"name":"chapter2","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"7p_YNiW8ofvAof-zlQEvo"}
