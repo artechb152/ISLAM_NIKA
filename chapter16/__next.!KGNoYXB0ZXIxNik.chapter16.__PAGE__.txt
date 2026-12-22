@@ -1,7 +1,0 @@
-1:"$Sreact.fragment"
-2:I[89148,["1557","static/chunks/1557-e4da11b87539a66d.js","5911","static/chunks/5911-9a042e574c3dd502.js","2246","static/chunks/2246-1ec620d670376262.js","3389","static/chunks/app/(chapter16)/chapter16/page-810705d180e20177.js"],"default"]
-3:I[59201,[],"OutletBoundary"]
-4:"$Sreact.suspense"
-:HL["/ISLAM_NIKA/_next/static/css/b36e1ad0f8e6fdf7.css","style"]
-0:{"rsc":["$","$1","c",{"children":[["$","$L2",null,{}],[["$","link","0",{"rel":"stylesheet","href":"/ISLAM_NIKA/_next/static/css/b36e1ad0f8e6fdf7.css","precedence":"next"}]],["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"GfTchZc7DMPrdeT_mpBn0"}
-5:null

@@ -1,5 +1,5 @@
 1:"$Sreact.fragment"
-2:I[78538,["1557","static/chunks/1557-e4da11b87539a66d.js","7223","static/chunks/7223-d5428e2738396753.js","3271","static/chunks/3271-9b209be98983cc60.js","2771","static/chunks/app/(chapter10)/chapter10/practice/page-a80b8d3e823bb548.js"],"default"]
+2:I[78538,["1557","static/chunks/1557-e4da11b87539a66d.js","7223","static/chunks/7223-d5428e2738396753.js","3271","static/chunks/3271-9b209be98983cc60.js","2771","static/chunks/app/(chapter10)/chapter10/practice/page-4dd43a82a62c9c78.js"],"default"]
 3:I[59201,[],"OutletBoundary"]
 4:"$Sreact.suspense"
 :HL["/ISLAM_NIKA/_next/static/css/b36e1ad0f8e6fdf7.css","style"]
@@ -7,5 +7,5 @@
 :HL["/ISLAM_NIKA/_next/static/css/29b63c9f285b9ef5.css","style"]
 :HL["/ISLAM_NIKA/_next/static/css/d7b6a78111c379ff.css","style"]
 :HL["/ISLAM_NIKA/_next/static/css/669908f8bbb54584.css","style"]
-0:{"rsc":["$","$1","c",{"children":[["$","$L2",null,{}],[["$","link","0",{"rel":"stylesheet","href":"/ISLAM_NIKA/_next/static/css/b36e1ad0f8e6fdf7.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/ISLAM_NIKA/_next/static/css/3df3c3986ce222f5.css","precedence":"next"}],["$","link","2",{"rel":"stylesheet","href":"/ISLAM_NIKA/_next/static/css/29b63c9f285b9ef5.css","precedence":"next"}],["$","link","3",{"rel":"stylesheet","href":"/ISLAM_NIKA/_next/static/css/d7b6a78111c379ff.css","precedence":"next"}],["$","link","4",{"rel":"stylesheet","href":"/ISLAM_NIKA/_next/static/css/669908f8bbb54584.css","precedence":"next"}]],["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"GfTchZc7DMPrdeT_mpBn0"}
+0:{"rsc":["$","$1","c",{"children":[["$","$L2",null,{}],[["$","link","0",{"rel":"stylesheet","href":"/ISLAM_NIKA/_next/static/css/b36e1ad0f8e6fdf7.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/ISLAM_NIKA/_next/static/css/3df3c3986ce222f5.css","precedence":"next"}],["$","link","2",{"rel":"stylesheet","href":"/ISLAM_NIKA/_next/static/css/29b63c9f285b9ef5.css","precedence":"next"}],["$","link","3",{"rel":"stylesheet","href":"/ISLAM_NIKA/_next/static/css/d7b6a78111c379ff.css","precedence":"next"}],["$","link","4",{"rel":"stylesheet","href":"/ISLAM_NIKA/_next/static/css/669908f8bbb54584.css","precedence":"next"}]],["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"VsPb3nTktev-4HM11ChXi"}
 5:null

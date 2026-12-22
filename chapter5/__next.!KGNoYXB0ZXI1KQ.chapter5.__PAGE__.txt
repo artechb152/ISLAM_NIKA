@@ -1,7 +1,7 @@
 1:"$Sreact.fragment"
-2:I[1454,["1557","static/chunks/1557-e4da11b87539a66d.js","5911","static/chunks/5911-9a042e574c3dd502.js","5758","static/chunks/5758-83995040191bb466.js","6749","static/chunks/app/(chapter5)/chapter5/page-c1faf2ef210f186f.js"],"default"]
+2:I[1454,["1557","static/chunks/1557-e4da11b87539a66d.js","5911","static/chunks/5911-9a042e574c3dd502.js","5758","static/chunks/5758-83995040191bb466.js","6749","static/chunks/app/(chapter5)/chapter5/page-658ede413de37830.js"],"default"]
 3:I[59201,[],"OutletBoundary"]
 4:"$Sreact.suspense"
 :HL["/ISLAM_NIKA/_next/static/css/b36e1ad0f8e6fdf7.css","style"]
-0:{"rsc":["$","$1","c",{"children":[["$","$L2",null,{}],[["$","link","0",{"rel":"stylesheet","href":"/ISLAM_NIKA/_next/static/css/b36e1ad0f8e6fdf7.css","precedence":"next"}]],["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"GfTchZc7DMPrdeT_mpBn0"}
+0:{"rsc":["$","$1","c",{"children":[["$","$L2",null,{}],[["$","link","0",{"rel":"stylesheet","href":"/ISLAM_NIKA/_next/static/css/b36e1ad0f8e6fdf7.css","precedence":"next"}]],["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"VsPb3nTktev-4HM11ChXi"}
 5:null
